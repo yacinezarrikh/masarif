@@ -614,3 +614,24 @@ Object.assign(I18N.S, {
     cFood: '식비', cTransport: '교통', cHome: '집', cHealth: '건강', cEdu: '교육', cOther: '기타'
   }
 });
+
+/* دفعة 2: العملة كتبقى ثابتة إلى كان الدفتر فيه معطيات */
+I18N.S.ar.curLocked = 'المصاريف مسجّلة بـ {cur}، و العملة كتبقى هي حتى تبدا دفتر جديد.';
+I18N.S.fr.curLocked = 'La devise reste {cur} : vos dépenses sont déjà enregistrées dans cette devise.';
+I18N.S.en.curLocked = 'Currency stays {cur} because your expenses are already recorded in it.';
+I18N.S.es.curLocked = 'La moneda sigue siendo {cur} porque tus gastos ya están registrados en ella.';
+I18N.S.de.curLocked = 'Die Währung bleibt {cur}, weil deine Ausgaben bereits darin erfasst sind.';
+I18N.S.it.curLocked = 'La valuta resta {cur} perché le tue spese sono già registrate in essa.';
+I18N.S.pt.curLocked = 'A moeda continua {cur} porque as suas despesas já estão registadas nela.';
+I18N.S.nl.curLocked = 'De valuta blijft {cur}, omdat je uitgaven al in die valuta zijn vastgelegd.';
+I18N.S.tr.curLocked = 'Para birimi {cur} olarak kalır çünkü harcamalarınız zaten bu para biriminde kayıtlı.';
+I18N.S.ru.curLocked = 'Валюта остаётся {cur}: расходы уже записаны в ней.';
+I18N.S.fa.curLocked = 'واحد پول {cur} می‌ماند، چون هزینه‌هایتان از قبل با آن ثبت شده‌اند.';
+I18N.S.ur.curLocked = 'کرنسی {cur} ہی رہے گی کیونکہ آپ کے اخراجات پہلے ہی اسی میں محفوظ ہیں۔';
+I18N.S.hi.curLocked = 'मुद्रा {cur} ही रहेगी क्योंकि आपके खर्च पहले से उसी में दर्ज हैं।';
+I18N.S.bn.curLocked = 'মুদ্রা {cur} থাকবে, কারণ আপনার খরচ ইতিমধ্যে এতে সংরক্ষিত আছে।';
+I18N.S.id.curLocked = 'Mata uang tetap {cur} karena pengeluaran Anda sudah tercatat dalam mata uang itu.';
+I18N.S.vi.curLocked = 'Đơn vị tiền tệ vẫn là {cur} vì các khoản chi đã được ghi bằng đơn vị này.';
+I18N.S.zh.curLocked = '货币仍为 {cur}，因为已有支出是以该货币记录的。';
+I18N.S.ja.curLocked = '支出がすでに {cur} で記録されているため、通貨は {cur} のままです。';
+I18N.S.ko.curLocked = '지출이 이미 {cur}로 기록되어 있어 통화는 {cur}로 유지됩니다.';

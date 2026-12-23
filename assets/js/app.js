@@ -127,9 +127,15 @@
   /* ---------------- التخزين ---------------- */
   var saveFailed = false;
 
+  function hasAmounts(d) {
+    if (!d) return false;
+    if (d.expenses && d.expenses.length) return true;
+    return (d.cats || []).some(function (c) { return Number(c.budget) > 0; });
+  }
+
   function freshData(l, c) {
     return {
-      v: 2, lang: l, country: c,
+      v: 2, lang: l, country: c, currency: I18N.CURR[c] || 'USD',
       cats: DEFAULT_CATS.map(function (x) { return Object.assign({}, x); }),
       expenses: [],
       settings: { lastCat: 'food' }
@@ -165,6 +171,7 @@
     if (!d.cats.length) d.cats = DEFAULT_CATS.map(function (x) { return Object.assign({}, x); });
     if (!I18N.S[d.lang]) d.lang = 'en';
     if (!I18N.CURR[d.country]) d.country = 'US';
+    if (!d.currency || !/^[A-Z]{3}$/.test(String(d.currency))) d.currency = I18N.CURR[d.country] || 'USD';
     d.v = 2;
     d.settings = d.settings || {};
     if (!d.settings.lastCat || !d.cats.some(function (c) { return c.id === d.settings.lastCat; })) d.settings.lastCat = d.cats[0].id;
@@ -181,7 +188,7 @@
     });
     if (!cats.length) cats = DEFAULT_CATS.map(function (x) { return Object.assign({}, x); });
     return normalize({
-      v: 2, lang: 'ar', country: detectCountry(), cats: cats,
+      v: 2, lang: 'ar', country: detectCountry(), currency: I18N.CURR[detectCountry()] || 'MAD', cats: cats,
       expenses: (old.expenses || []).map(function (e) {
         return { id: e.id || uid(), amount: Number(e.amount) || 0, catId: e.catId, note: e.note || '', date: e.date, ts: e.ts || 0 };
       }),
@@ -219,7 +226,7 @@
     country = data.country;
     dir = I18N.dirOf(lang);
     nLocale = lang + '-' + country;
-    cur = I18N.CURR[country] || 'USD';
+    cur = (data && data.currency) || I18N.CURR[country] || 'USD';
 
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
@@ -852,7 +859,13 @@
     $('#setLangValue').textContent = lname;
     $('#setLangValue').setAttribute('dir', dir);
     $('#setCountryLabel').textContent = t('country');
-    $('#setCountryValue').textContent = countryName(country) + ' · ' + cur;
+    $('#setCountryValue').textContent = countryName(country) + ' · ' + F.curLabel;
+    var curNote = $('#setCurNote');
+    if (curNote) {
+      var diff = (I18N.CURR[country] || 'USD') !== data.currency;
+      curNote.hidden = !(diff && hasAmounts(data));
+      if (!curNote.hidden) curNote.textContent = t('curLocked', { cur: F.curLabel });
+    }
     $('#setDataNote').textContent = t('dataNote');
     $('#setInstall').textContent = t('installHint');
     $('#setVersion').textContent = t('name') + ' · v2';
@@ -979,10 +992,16 @@
       }
       var pc = ev.target.closest('[data-pcountry]');
       if (pc) {
-        data.country = pc.getAttribute('data-pcountry');
+        var nextCountry = pc.getAttribute('data-pcountry');
+        var nextCur = I18N.CURR[nextCountry] || 'USD';
+        var locked = hasAmounts(data);
+        data.country = nextCountry;
+        /* العملة كتبدّل غير إلى كان الدفتر خاوي. إلى كاينين مصاريف، العملة كتبقى. */
+        if (!locked) data.currency = nextCur;
         save(); applyLocale(); applyChrome();
         closePicker();
         renderAll();
+        if (locked && nextCur !== data.currency) showToast(t('curLocked', { cur: F.curLabel }));
         return;
       }
     });
