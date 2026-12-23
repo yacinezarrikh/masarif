@@ -181,7 +181,7 @@
     });
     if (!cats.length) cats = DEFAULT_CATS.map(function (x) { return Object.assign({}, x); });
     return normalize({
-      v: 2, lang: detectLang(), country: detectCountry(), cats: cats,
+      v: 2, lang: 'ar', country: detectCountry(), cats: cats,
       expenses: (old.expenses || []).map(function (e) {
         return { id: e.id || uid(), amount: Number(e.amount) || 0, catId: e.catId, note: e.note || '', date: e.date, ts: e.ts || 0 };
       }),
