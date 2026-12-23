@@ -1,9 +1,10 @@
 /* مصاريف — عامل الخدمة: التطبيق كيخدم بلا أنترنت بعد أول زيارة */
-const CACHE = 'masarif-v3';
+const CACHE = 'masarif-v4';
 
 const ASSETS = [
   './',
   './index.html',
+  './privacy.html',
   './manifest.webmanifest',
   './assets/css/fonts.css',
   './assets/css/app.css',

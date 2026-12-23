@@ -181,6 +181,10 @@
     <p class="amount-line"><span class="amount-value" id="amountValue">0</span><span class="amount-cur" id="amountCur">—</span></p>
   </div>
 
+  <div class="recent-scroll" id="recentScroll" hidden>
+    <div class="recent" id="recentChips"></div>
+  </div>
+
   <div class="chips-scroll">
     <div class="chips" id="catChips" role="group"></div>
   </div>
@@ -276,9 +280,36 @@
       <svg class="set-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 
+    <button class="set-row" id="rowBackup" type="button">
+      <span class="set-row-main">
+        <span class="set-row-label" id="rowBackupLabel">—</span>
+        <span class="set-row-value" id="rowBackupValue">—</span>
+      </span>
+      <svg class="set-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v10m0 0l-3.6-3.6M12 14l3.6-3.6M5 17.5V19a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 19 19v-1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <button class="set-row" id="rowCsv" type="button">
+      <span class="set-row-main">
+        <span class="set-row-label" id="rowCsvLabel">—</span>
+        <span class="set-row-value" id="rowCsvValue">—</span>
+      </span>
+      <svg class="set-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+
+    <button class="set-row" id="rowRestore" type="button">
+      <span class="set-row-main">
+        <span class="set-row-label" id="rowRestoreLabel">—</span>
+        <span class="set-row-value" id="rowRestoreValue">—</span>
+      </span>
+      <svg class="set-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20V10m0 0l-3.6 3.6M12 10l3.6 3.6M5 6.5V5a1.5 1.5 0 0 1 1.5-1.5h11A1.5 1.5 0 0 1 19 5v1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <input type="file" id="restoreFile" accept="application/json,.json" hidden>
+    <p class="set-note" id="setBackupNote">—</p>
     <p class="set-note" id="setCurNote" hidden>—</p>
     <p class="set-note" id="setDataNote">—</p>
     <p class="set-note" id="setInstall">—</p>
+    <a class="set-note set-link" id="setPrivacy" href="privacy.html" target="_blank" rel="noopener">—</a>
     <p class="set-note set-version" id="setVersion">—</p>
   </div>
 </section>

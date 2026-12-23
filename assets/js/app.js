@@ -220,6 +220,101 @@
     }
   }
 
+  /* ---------------- النسخة الاحتياطية ---------------- */
+  var pendingImport = null;
+
+  function downloadText(name, mime, text) {
+    try {
+      var blob = new Blob([text], { type: mime });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = name;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { try { URL.revokeObjectURL(url); a.remove(); } catch (e) {} }, 2000);
+      return true;
+    } catch (e) { return false; }
+  }
+
+  function shortDate(iso) {
+    try {
+      var d = new Date(iso);
+      if (isNaN(d.getTime())) return '';
+      return new Intl.DateTimeFormat(nLocale, { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+    } catch (e) { return ''; }
+  }
+
+  function exportBackup() {
+    var payload = JSON.stringify({ app: 'masarif', v: 2, exportedAt: new Date().toISOString(), data: data }, null, 2);
+    if (!downloadText('masarif-' + todayKey() + '.json', 'application/json;charset=utf-8', payload)) { showToast(t('fileFail')); return; }
+    data.settings.lastBackup = new Date().toISOString();
+    save();
+    paintSettings();
+    showToast(t('backupDone'));
+  }
+
+  function csvCell(v) {
+    var s = String(v == null ? '' : v);
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  function exportCsv() {
+    var rows = [[t('date'), t('amountHdr'), t('curHdr'), t('catHdr'), t('noteHdr')].map(csvCell).join(';')];
+    var list = data.expenses.slice().sort(function (a, b) {
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return (a.ts || 0) - (b.ts || 0);
+    });
+    list.forEach(function (e) {
+      var c = catOf(e);
+      rows.push([e.date, e.amount, cur, catName(c), e.note || ''].map(csvCell).join(';'));
+    });
+    var text = '\ufeff' + rows.join('\r\n');
+    if (!downloadText('masarif-' + todayKey() + '.csv', 'text/csv;charset=utf-8', text)) { showToast(t('fileFail')); return; }
+    showToast(t('csvDone'));
+  }
+
+  function readImportFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var parsed = JSON.parse(String(reader.result));
+        var raw = parsed && parsed.data ? parsed.data : parsed;
+        var d = normalize(raw);
+        if (!d) throw new Error('bad');
+        pendingImport = d;
+        paintSettings();
+        showToast(t('restoreReady', { n: F.int.format(d.expenses.length) }));
+      } catch (e) {
+        pendingImport = null;
+        paintSettings();
+        showToast(t('restoreBad'));
+      }
+    };
+    reader.onerror = function () { showToast(t('restoreBad')); };
+    reader.readAsText(file);
+  }
+
+  function applyImport() {
+    if (!pendingImport) return;
+    var d = pendingImport;
+    pendingImport = null;
+    d.settings = d.settings || {};
+    d.settings.lastBackup = (data.settings && data.settings.lastBackup) || null;
+    data = d;
+    save();
+    applyLocale();
+    applyChrome();
+    closeAllSheets();
+    cursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    setView('month');
+    renderAll();
+    haptic(14);
+    showToast(t('restoreDone', { n: F.int.format(data.expenses.length) }));
+  }
+
   /* ---------------- اللغة و الاتجاه ---------------- */
   function applyLocale() {
     lang = data.lang;
@@ -459,6 +554,7 @@
 
     renderKeypad();
     renderChips();
+    renderRecent();
     renderAmount();
     renderDetails();
     openSheet($('#sheet'));
@@ -479,6 +575,37 @@
     $('#catChips').innerHTML = data.cats.map(function (c) {
       return '<button class="chip c-' + esc(c.color) + (c.id === sheet.catId ? ' is-active' : '') + '" type="button" data-chip="' + esc(c.id) + '">' +
         svgIcon(c.icon) + '<span>' + esc(catName(c)) + '</span></button>';
+    }).join('');
+  }
+
+  function recentList(n) {
+    var seen = {}, out = [];
+    var list = data.expenses.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); });
+    for (var i = 0; i < list.length; i++) {
+      var e = list[i];
+      var k = e.catId + '|' + e.amount + '|' + (e.note || '');
+      if (seen[k]) continue;
+      seen[k] = 1;
+      out.push(e);
+      if (out.length >= n) break;
+    }
+    return out;
+  }
+
+  function renderRecent() {
+    var wrap = $('#recentScroll'), box = $('#recentChips');
+    if (!wrap || !box) return;
+    var items = (sheet && sheet.mode === 'new') ? recentList(4) : [];
+    box._items = items;
+    wrap.hidden = !items.length;
+    if (!items.length) { box.innerHTML = ''; return; }
+    box.innerHTML = items.map(function (e, i) {
+      var c = catOf(e);
+      return '<button class="recent-chip c-' + esc(c.color) + '" type="button" data-recent="' + i + '" aria-label="' + esc(fmt(e.amount) + ' ' + catName(c)) + '">' +
+        svgIcon(c.icon) +
+        '<span class="rc-amt">' + esc(fmt(e.amount)) + '</span>' +
+        '<span class="rc-meta">' + esc(catName(c) + (e.note ? ' · ' + e.note : '')) + '</span>' +
+        '</button>';
     }).join('');
   }
 
@@ -847,6 +974,7 @@
 
   /* ---------------- الإعدادات ---------------- */
   function openSettings() {
+    pendingImport = null;
     paintSettings();
     openSheet($('#setSheet'));
   }
@@ -866,6 +994,21 @@
       curNote.hidden = !(diff && hasAmounts(data));
       if (!curNote.hidden) curNote.textContent = t('curLocked', { cur: F.curLabel });
     }
+    $('#rowBackupLabel').textContent = t('backup');
+    $('#rowBackupValue').textContent = t('backupValue');
+    $('#rowCsvLabel').textContent = t('csv');
+    $('#rowCsvValue').textContent = t('csvValue');
+    $('#rowRestoreLabel').textContent = t('restore');
+    $('#rowRestoreValue').textContent = pendingImport
+      ? t('restoreConfirm', { n: F.int.format(pendingImport.expenses.length), m: F.int.format(data.expenses.length) })
+      : t('restoreValue');
+    $('#rowRestore').classList.toggle('is-armed', !!pendingImport);
+    var bn = $('#setBackupNote');
+    if (bn) {
+      if (data.settings && data.settings.lastBackup) bn.textContent = t('backupLast', { d: shortDate(data.settings.lastBackup) });
+      else bn.textContent = hasAmounts(data) ? t('backupNever') : t('backupHint');
+    }
+    var pv = $('#setPrivacy'); if (pv) pv.textContent = t('privacyLink');
     $('#setDataNote').textContent = t('dataNote');
     $('#setInstall').textContent = t('installHint');
     $('#setVersion').textContent = t('name') + ' · v2';
@@ -952,6 +1095,21 @@
       var cat = ev.target.closest('[data-cat]');
       if (cat) { openCatSheet('edit', cat.getAttribute('data-cat')); return; }
 
+      var rec = ev.target.closest('[data-recent]');
+      if (rec && sheet) {
+        var ritems = ($('#recentChips') || {})._items || [];
+        var rit = ritems[+rec.getAttribute('data-recent')];
+        if (rit) {
+          sheet.amountStr = String(rit.amount);
+          sheet.catId = rit.catId;
+          sheet.note = rit.note || '';
+          $('#noteInput').value = sheet.note;
+          haptic(6);
+          renderAmount(); renderChips(); renderDetails();
+        }
+        return;
+      }
+
       var chip = ev.target.closest('[data-chip]');
       if (chip && sheet) { sheet.catId = chip.getAttribute('data-chip'); haptic(6); renderChips(); return; }
 
@@ -1031,6 +1189,15 @@
     $('#setCancel').addEventListener('click', closeAllSheets);
     $('#rowLang').addEventListener('click', function () { openPicker('lang'); });
     $('#rowCountry').addEventListener('click', function () { openPicker('country'); });
+    $('#rowBackup').addEventListener('click', function () { haptic(6); exportBackup(); });
+    $('#rowCsv').addEventListener('click', function () { haptic(6); exportCsv(); });
+    $('#rowRestore').addEventListener('click', function () {
+      if (pendingImport) { haptic(10); applyImport(); return; }
+      var f = $('#restoreFile');
+      f.value = '';
+      f.click();
+    });
+    $('#restoreFile').addEventListener('change', function () { readImportFile(this.files && this.files[0]); });
     $('#pickCancel').addEventListener('click', closePicker);
     $('#pickSearch').addEventListener('input', function () { paintPicker($('#pickSearch').value); });
 
