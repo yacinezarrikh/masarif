@@ -1,5 +1,5 @@
 /* مصاريف — عامل الخدمة: التطبيق كيخدم بلا أنترنت بعد أول زيارة */
-const CACHE = 'masarif-v2';
+const CACHE = 'masarif-v3';
 
 const ASSETS = [
   './',
@@ -47,26 +47,23 @@ self.addEventListener('fetch', function (event) {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  /* التنقل: قدّم الصفحة من الكاش، وإلا من الشبكة */
-  if (req.mode === 'navigate') {
-    event.respondWith(
-      caches.match('./index.html').then(function (hit) {
-        return hit || fetch(req).catch(function () { return caches.match('./index.html'); });
-      })
-    );
-    return;
-  }
+  /* الشبكة أولاً حتى يوصل آخر تحديث، والكاش احتياط ملي يطيح الأنترنت */
+  const put = function (res) {
+    if (res && res.status === 200 && res.type === 'basic') {
+      const copy = res.clone();
+      caches.open(CACHE).then(function (cache) { cache.put(req, copy); }).catch(function () {});
+    }
+    return res;
+  };
+  const fallback = function () {
+    return caches.match(req).then(function (hit) {
+      if (hit) return hit;
+      if (req.mode === 'navigate') return caches.match('./index.html');
+      return Response.error();
+    });
+  };
 
   event.respondWith(
-    caches.match(req).then(function (hit) {
-      if (hit) return hit;
-      return fetch(req).then(function (res) {
-        if (res && res.status === 200 && res.type === 'basic') {
-          const copy = res.clone();
-          caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
-        }
-        return res;
-      }).catch(function () { return hit; });
-    })
+    fetch(req).then(put).catch(fallback)
   );
 });
