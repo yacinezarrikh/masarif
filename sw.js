@@ -1,5 +1,5 @@
 /* مصاريف — عامل الخدمة: التطبيق كيخدم بلا أنترنت بعد أول زيارة */
-const CACHE = 'masarif-v1';
+const CACHE = 'masarif-v2';
 
 const ASSETS = [
   './',
@@ -7,6 +7,8 @@ const ASSETS = [
   './manifest.webmanifest',
   './assets/css/fonts.css',
   './assets/css/app.css',
+  './assets/js/i18n-core.js',
+  './assets/js/i18n.js',
   './assets/js/app.js',
   './assets/fonts/plex-ar-400-arabic.woff2',
   './assets/fonts/plex-ar-400-latin.woff2',
