@@ -1,7 +1,7 @@
 # سجل التجارب و الأفكار — تطبيق مصاريف
 
 هاد الملف كيتزاد كل نهار: كل فكرة ولا شكوى لقيناها عند ناس حقيقيين، مع المصدر ديالها، و شنو دار فيها التطبيق.
-آخر تحديث: 23 دجنبر 2026.
+آخر تحديث: 24 دجنبر 2026.
 
 ## 1. «ما بقيتش كنسجل، وليت كنسالي» — الإدخال خاصو يكون بثواني
 
@@ -35,13 +35,25 @@
 
 **شنو دار التطبيق:** (23 دجنبر) زدنا فالإعدادات: «نسخة احتياطية» كتصنع ملف JSON فيه كلشي، «استرجاع من ملف» كترجعو (بخطوة تأكيد قبل ما يعوّض)، و «جدول Excel (CSV)» باش يحلل المصاريف فـ Excel. و الإعدادات كتقول آخر نسخة إيمتا تصاوبت، و كتنبه إلا ما كايناش.
 
-## 3. باقي فالسجل — ما تدارش بعد
+## 3. «شحال يمكن ليا نصرف كل نهار؟»
+
+الناس ما بغاوش غير مجموع الشهر، بغاو رقم واحد كيقررو بيه اليوم: الميزانية مقسومة على الأيام الباقية.
+
+- **r/PFtools** (u/LarryShitpeas, 16 يونيو 2023): «Budgeting app with self-adjusting daily allowance? … I set some set amount (for example 3000€). The app then divides that amount based on how many days there are in the current month»
+  <https://www.reddit.com/r/PFtools/comments/14atl3g/budgeting_app_with_selfadjusting_daily_allowance/>
+- **r/iosapps** (u/pb0s, 25 يوليوز 2024): «Daily Budget - simple and free budgeting app that allocates a daily allowance for you» — واحد صاوب تطبيق كامل على هاد الفكرة.
+  <https://www.reddit.com/r/iosapps/comments/1eboot0/daily_budget_simple_and_free_budgeting_app_that/>
+- **r/budget**: «Budgeting Apps for Daily Allowances» — موضوع متكرر.
+  <https://www.reddit.com/r/budget/comments/1hxjmab/budgeting_apps_for_daily_allowances/>
+
+**شنو دار التطبيق:** (24 دجنبر) تحت شريط الميزانية فالشهر الحالي ولّى كيبان سطر واحد: «658 كل نهار · باقي 8 يوم» — المتبقي من الميزانية مقسوم على الأيام الباقية، محسوب بالنهار. كيبان غير فالشهر الحالي، و كيتخبى إلا تجاوزت ولا ما عندكش ميزانية.
+
+## 4. باقي فالسجل — ما تدارش بعد
 
 | الفكرة | المصدر | الحالة |
 | --- | --- | --- |
-| مصاريف ثابتة كل شهر (كرا، ضو، أنترنت) مع تقويم | r/ynab «What's a feature you wish YNAB had?» — التعليق الأول (120 نقطة): «Calendar view for the month seeing all scheduled transactions» <https://www.reddit.com/r/ynab/comments/1jf5fh6/> | مخططة |
+| مصاريف ثابتة كل شهر (كرا، ضو، أنترنت) كتتزاد بوحدها مع تذكير قبل النهار | r/ynab «What's a feature you wish YNAB had?» — التعليق الأول (120 نقطة) <https://www.reddit.com/r/ynab/comments/1jf5fh6/> · Monavo: «Recurring bills, on repeat… with an optional reminder the evening before» <https://getmonavo.com/> · Dime: «Create recurring expenses with custom time frames» <https://apps.apple.com/us/app/dime-budget-expense-tracker/id1635280255> | مخططة — أكبر فايدة باقية |
 | الأقساط: مصروف واحد مقسوم على شهور | r/budget «Budget app research» <https://www.reddit.com/r/budget/comments/1c6t6by/> | مخططة |
-| شحال بقى ليك تصرف كل نهار (الميزانية ÷ الأيام الباقية) | r/eupersonalfinance «What are your biggest painpoints in expense tracker apps?» (شكاوى على طريقة عرض الأرقام) <https://www.reddit.com/r/eupersonalfinance/comments/190u40b/> | مخططة |
 | تذكير نهارّي باش ما تنساش تسجل | r/MiddleClassFinance + r/budget «How to get in the habit of tracking expenses?» <https://www.reddit.com/r/budget/comments/1jx3thd/> | مخططة (خاصنا نشوفو حدود الإشعارات فـ PWA) |
 | «فين كيمشي الراتب؟» — قراءة الشهر بجملة وحدة | r/saudiarabia (بالعربية) <https://www.reddit.com/r/saudiarabia/comments/1t8twl6/> | مخططة |
 | بلا فلوس: التطبيق ماشي مجاني و خلاص، بلا اشتراك | Monefy: «Paywall placement is the largest criticism at 74 mentions» <https://productivity-apps.com/apps/monefy/advisor> | ميزة كنعلنو بيها فـ المتجر |

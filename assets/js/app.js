@@ -375,6 +375,13 @@
   }
   function sumOf(list) { return list.reduce(function (s, e) { return s + (Number(e.amount) || 0); }, 0); }
 
+  /* شحال باقي من يوم فالشهر الحالي، محسوب بالنهار */
+  function daysLeftInMonth() {
+    var now = new Date();
+    var last = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    return Math.max(0, last - now.getDate() + 1);
+  }
+
   /* ---------------- رسم الشهر ---------------- */
   function renderMonth() {
     var mk = monthKeyOfDate(cursor);
@@ -395,13 +402,25 @@
     if (totalBudget > 0) {
       var left = totalBudget - total;
       var pct = Math.min(100, (total / totalBudget) * 100);
+      var dailyLine = '';
+      if (left > 0 && mk === curMk) {
+        var daysLeft = daysLeftInMonth();
+        if (daysLeft > 0) {
+          var perDay = left / daysLeft;
+          dailyLine = '<div class="hero-daily">' +
+            '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8.4" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.6V12l3 1.8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>' +
+            '<span>' + esc(t('perDay', { v: fmt(Math.floor(perDay)), d: F.plain.format(daysLeft) })) + '</span>' +
+            '</div>';
+        }
+      }
       heroBudget.innerHTML =
         '<div class="budget-row"><span>' + esc(t('budget')) + ' <b>' + fmt(totalBudget) + '</b></span>' +
         '<span>' + (left >= 0
           ? esc(t('left')) + ' <b>' + fmt(left) + '</b>'
           : '<span class="over">' + esc(t('over')) + ' ' + fmt(-left) + '</span>') +
         '</span></div>' +
-        '<div class="bar' + (left < 0 ? ' is-over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>';
+        '<div class="bar' + (left < 0 ? ' is-over' : '') + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
+        dailyLine;
     } else {
       heroBudget.innerHTML = '<div class="budget-hint"><span>' + esc(t('noBudget')) + '</span>' +
         '<button type="button" data-goto="cats">' + esc(t('set')) + '</button></div>';
