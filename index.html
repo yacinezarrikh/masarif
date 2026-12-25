@@ -255,6 +255,49 @@
 </section>
 
 <!-- ============ ورقة الإعدادات ============ -->
+<section class="sheet sheet-rec" id="recSheet" role="dialog" aria-modal="true" aria-labelledby="recTitle" hidden>
+  <div class="sheet-grip" aria-hidden="true"></div>
+
+  <div class="sheet-head">
+    <button class="sheet-cancel" id="recCancel" type="button">—</button>
+    <h2 class="sheet-title" id="recTitle">—</h2>
+    <span class="sheet-head-spacer"></span>
+  </div>
+
+  <div class="rec-body">
+    <p class="set-note" id="recHint">—</p>
+    <ul class="rec-list" id="recList"></ul>
+
+    <div class="rec-form">
+      <div class="rec-row2">
+        <label class="field">
+          <span class="field-label" id="recAmountLabel">—</span>
+          <input type="text" id="recAmount" inputmode="decimal" autocomplete="off">
+        </label>
+        <label class="field">
+          <span class="field-label" id="recDayLabel">—</span>
+          <input type="text" id="recDay" inputmode="numeric" maxlength="2" autocomplete="off">
+        </label>
+      </div>
+      <label class="field">
+        <span class="field-label" id="recNoteLabel">—</span>
+        <input type="text" id="recNote" maxlength="60" autocomplete="off">
+      </label>
+      <div class="field">
+        <span class="field-label" id="recCatLabel">—</span>
+        <div class="chips rec-chips" id="recChips"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sheet-foot">
+    <div class="sheet-actions">
+      <button class="btn btn-danger" id="recDelete" type="button" hidden>—</button>
+      <button class="btn btn-primary" id="recSave" type="button">—</button>
+    </div>
+  </div>
+</section>
+
 <section class="sheet sheet-settings" id="setSheet" role="dialog" aria-modal="true" aria-labelledby="setTitle" hidden>
   <div class="sheet-grip" aria-hidden="true"></div>
   <div class="sheet-head">
@@ -278,6 +321,14 @@
         <span class="set-row-value" id="setCountryValue">—</span>
       </span>
       <svg class="set-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+
+    <button class="set-row" id="rowRecurring" type="button">
+      <span class="set-row-main">
+        <span class="set-row-label" id="rowRecurringLabel">—</span>
+        <span class="set-row-value" id="rowRecurringValue">—</span>
+      </span>
+      <svg class="set-chev" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4.6 12a7.4 7.4 0 0 1 12.6-5.2M19.4 12a7.4 7.4 0 0 1-12.6 5.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M17.6 3.4v3.6H14M6.4 20.6V17H10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
 
     <button class="set-row" id="rowBackup" type="button">

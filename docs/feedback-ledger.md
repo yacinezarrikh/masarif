@@ -1,7 +1,7 @@
 # سجل التجارب و الأفكار — تطبيق مصاريف
 
 هاد الملف كيتزاد كل نهار: كل فكرة ولا شكوى لقيناها عند ناس حقيقيين، مع المصدر ديالها، و شنو دار فيها التطبيق.
-آخر تحديث: 24 دجنبر 2026.
+آخر تحديث: 25 دجنبر 2026.
 
 ## 1. «ما بقيتش كنسجل، وليت كنسالي» — الإدخال خاصو يكون بثواني
 
@@ -48,11 +48,20 @@
 
 **شنو دار التطبيق:** (24 دجنبر) تحت شريط الميزانية فالشهر الحالي ولّى كيبان سطر واحد: «658 كل نهار · باقي 8 يوم» — المتبقي من الميزانية مقسوم على الأيام الباقية، محسوب بالنهار. كيبان غير فالشهر الحالي، و كيتخبى إلا تجاوزت ولا ما عندكش ميزانية.
 
-## 4. باقي فالسجل — ما تدارش بعد
+## 4. «المصاريف اللي كتعاود كل شهر» — كرا، ضو، أنترنت
+
+الناس بغاو الحوايج الثابتة كتتسجل بوحدها، حيت هي اللي كتنسى و هي اللي كتقلب الميزانية.
+
+- **r/ynab** «What's a feature you wish YNAB had?» — التعليق الأول (120 نقطة): «Calendar view for the month seeing all scheduled transactions» <https://www.reddit.com/r/ynab/comments/1jf5fh6/>
+- **Monavo** (وصف التطبيق): «Recurring bills, on repeat. Rent, Netflix, the gym. Set it up once and it's added automatically, on time, every month — with an optional reminder the evening before.» <https://getmonavo.com/>
+- **Dime** (App Store): «Create recurring expenses with custom time frames» <https://apps.apple.com/us/app/dime-budget-expense-tracker/id1635280255>
+
+**شنو دار التطبيق:** (25 دجنبر) فالإعدادات: «مصاريف ثابتة كل شهر». كتحدد المبلغ، الفئة، النهار، و شنو هو. كل شهر كيتزاد بوحدو فالنهار اللي اخترت (بلا ما يعاود يتزاد مرتين)، و كيبان تنبيه فيه «تراجع» إلا بغيت تحيدو دغيا. من نفس الشاشة كتقدر تحيد المصروف الثابت نهائيا.
+
+## 5. باقي فالسجل — ما تدارش بعد
 
 | الفكرة | المصدر | الحالة |
 | --- | --- | --- |
-| مصاريف ثابتة كل شهر (كرا، ضو، أنترنت) كتتزاد بوحدها مع تذكير قبل النهار | r/ynab «What's a feature you wish YNAB had?» — التعليق الأول (120 نقطة) <https://www.reddit.com/r/ynab/comments/1jf5fh6/> · Monavo: «Recurring bills, on repeat… with an optional reminder the evening before» <https://getmonavo.com/> · Dime: «Create recurring expenses with custom time frames» <https://apps.apple.com/us/app/dime-budget-expense-tracker/id1635280255> | مخططة — أكبر فايدة باقية |
 | الأقساط: مصروف واحد مقسوم على شهور | r/budget «Budget app research» <https://www.reddit.com/r/budget/comments/1c6t6by/> | مخططة |
 | تذكير نهارّي باش ما تنساش تسجل | r/MiddleClassFinance + r/budget «How to get in the habit of tracking expenses?» <https://www.reddit.com/r/budget/comments/1jx3thd/> | مخططة (خاصنا نشوفو حدود الإشعارات فـ PWA) |
 | «فين كيمشي الراتب؟» — قراءة الشهر بجملة وحدة | r/saudiarabia (بالعربية) <https://www.reddit.com/r/saudiarabia/comments/1t8twl6/> | مخططة |

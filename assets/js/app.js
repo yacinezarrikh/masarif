@@ -138,6 +138,7 @@
       v: 2, lang: l, country: c, currency: I18N.CURR[c] || 'USD',
       cats: DEFAULT_CATS.map(function (x) { return Object.assign({}, x); }),
       expenses: [],
+      recurring: [],
       settings: { lastCat: 'food' }
     };
   }
@@ -173,6 +174,7 @@
     if (!I18N.CURR[d.country]) d.country = 'US';
     if (!d.currency || !/^[A-Z]{3}$/.test(String(d.currency))) d.currency = I18N.CURR[d.country] || 'USD';
     d.v = 2;
+    if (!Array.isArray(d.recurring)) d.recurring = [];
     d.settings = d.settings || {};
     if (!d.settings.lastCat || !d.cats.some(function (c) { return c.id === d.settings.lastCat; })) d.settings.lastCat = d.cats[0].id;
     return d;
@@ -313,6 +315,137 @@
     renderAll();
     haptic(14);
     showToast(t('restoreDone', { n: F.int.format(data.expenses.length) }));
+  }
+
+  /* ---------------- المصاريف الثابتة ---------------- */
+  var recSheet = null;
+
+  function applyRecurring(silent) {
+    if (!data.recurring || !data.recurring.length) return 0;
+    var now = new Date();
+    var mk = monthKeyOfDate(now);
+    var lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    var added = [];
+    data.recurring.forEach(function (r) {
+      if (r.off || r.lastRun === mk) return;
+      var day = Math.min(Math.max(1, Number(r.day) || 1), lastDay);
+      if (now.getDate() < day) return;
+      data.expenses.push({
+        id: uid(), amount: Number(r.amount) || 0, catId: r.catId, note: r.note || '',
+        date: mk + '-' + pad2(day), ts: Date.now(), recId: r.id
+      });
+      r.lastRun = mk;
+      added.push(r);
+    });
+    if (!added.length) return 0;
+    save();
+    if (silent) return added.length;
+
+    var ids = added.map(function (r) { return r.id; });
+    var label = added.length === 1
+      ? ((added[0].note || catName(catById(added[0].catId))) + ' · ' + fmt(added[0].amount))
+      : F.plain.format(added.length);
+    showToast(t('recAdded', { n: label }), t('undo'), function () {
+      data.expenses = data.expenses.filter(function (e) { return !(e.recId && ids.indexOf(e.recId) !== -1); });
+      data.recurring.forEach(function (r) { if (ids.indexOf(r.id) !== -1) r.lastRun = null; });
+      save();
+      renderAll();
+    });
+    return added.length;
+  }
+
+  function openRecSheet(id) {
+    var r = id ? data.recurring.filter(function (x) { return x.id === id; })[0] : null;
+    recSheet = {
+      id: id || null,
+      catId: r ? r.catId : (catById(data.settings.lastCat) ? data.settings.lastCat : data.cats[0].id),
+      confirmDelete: false
+    };
+    if (!catById(recSheet.catId)) recSheet.catId = data.cats[0].id;
+    $('#recTitle').textContent = t('recTitle');
+    $('#recCancel').textContent = t('cancel');
+    $('#recHint').textContent = t('recHint');
+    $('#recAmountLabel').textContent = t('amount');
+    $('#recDayLabel').textContent = t('recDay');
+    $('#recNoteLabel').textContent = t('recNote');
+    $('#recCatLabel').textContent = t('recCat');
+    $('#recAmount').value = r ? String(Number(r.amount) || '') : '';
+    $('#recDay').value = r ? String(Number(r.day) || 1) : String(Math.min(28, new Date().getDate()));
+    $('#recNote').value = r ? (r.note || '') : '';
+    $('#recNote').setAttribute('placeholder', t('recNotePh'));
+    $('#recSave').textContent = t('save');
+    $('#recDelete').hidden = !r;
+    $('#recDelete').classList.remove('is-confirm');
+    $('#recDelete').textContent = t('recDel');
+    paintRecList();
+    paintRecChips();
+    openSheet($('#recSheet'));
+    if (!r) setTimeout(function () { $('#recAmount').focus(); }, 320);
+  }
+
+  function paintRecList() {
+    var list = data.recurring || [];
+    if (!list.length) {
+      $('#recList').innerHTML = '<li class="rec-empty">' + esc(t('recEmpty')) + '</li>';
+      return;
+    }
+    $('#recList').innerHTML = list.map(function (r) {
+      var c = catById(r.catId) || catById('other') || data.cats[0];
+      return '<li><button class="rec-item c-' + esc(c.color) + (recSheet && recSheet.id === r.id ? ' is-active' : '') + '" type="button" data-rec="' + esc(r.id) + '">' +
+        '<span class="rec-ico">' + svgIcon(c.icon) + '</span>' +
+        '<span class="rec-main"><span class="rec-name">' + esc(r.note || catName(c)) + '</span>' +
+        '<span class="rec-meta">' + esc(catName(c)) + ' · ' + esc(t('recDayN', { d: F.plain.format(Number(r.day) || 1) })) + '</span></span>' +
+        '<span class="rec-amt">' + esc(fmt(Number(r.amount))) + '</span>' +
+        '</button></li>';
+    }).join('');
+  }
+
+  function paintRecChips() {
+    $('#recChips').innerHTML = data.cats.map(function (c) {
+      return '<button class="chip c-' + esc(c.color) + (c.id === recSheet.catId ? ' is-active' : '') + '" type="button" data-reccat="' + esc(c.id) + '">' +
+        svgIcon(c.icon) + '<span>' + esc(catName(c)) + '</span></button>';
+    }).join('');
+  }
+
+  function saveRec() {
+    var raw = $('#recAmount').value.replace(/[^0-9.,]/g, '').replace(',', '.');
+    var amount = parseFloat(raw);
+    if (!amount || amount <= 0) { $('#recAmount').focus(); showToast(t('recNeedAmount')); return; }
+    var day = parseInt($('#recDay').value, 10);
+    if (!day || day < 1) day = 1;
+    if (day > 28) day = 28;
+    var note = $('#recNote').value.trim();
+    var wasEdit = !!recSheet.id;
+
+    if (wasEdit) {
+      var r = data.recurring.filter(function (x) { return x.id === recSheet.id; })[0];
+      if (r) { r.amount = amount; r.day = day; r.note = note; r.catId = recSheet.catId; }
+    } else {
+      data.recurring.push({ id: uid(), amount: amount, day: day, note: note, catId: recSheet.catId, lastRun: null });
+    }
+    save();
+    var n = applyRecurring(false);
+    closeAllSheets();
+    renderAll();
+    haptic(12);
+    if (!n) showToast(wasEdit ? t('recSaved') : t('recSaved'));
+  }
+
+  function askDeleteRec() {
+    var btn = $('#recDelete');
+    if (!btn.classList.contains('is-confirm')) {
+      btn.classList.add('is-confirm');
+      btn.textContent = t('confirmTap');
+      clearTimeout(btn._t);
+      btn._t = setTimeout(function () { btn.classList.remove('is-confirm'); btn.textContent = t('recDel'); }, 3200);
+      return;
+    }
+    clearTimeout(btn._t);
+    data.recurring = data.recurring.filter(function (x) { return x.id !== recSheet.id; });
+    save();
+    closeAllSheets();
+    haptic(10);
+    showToast(t('recDeleted'));
   }
 
   /* ---------------- اللغة و الاتجاه ---------------- */
@@ -1013,6 +1146,9 @@
       curNote.hidden = !(diff && hasAmounts(data));
       if (!curNote.hidden) curNote.textContent = t('curLocked', { cur: F.curLabel });
     }
+    $('#rowRecurringLabel').textContent = t('rec');
+    var recCount = (data.recurring || []).length;
+    $('#rowRecurringValue').textContent = recCount ? t('recValueN', { n: F.plain.format(recCount) }) : t('recValue');
     $('#rowBackupLabel').textContent = t('backup');
     $('#rowBackupValue').textContent = t('backupValue');
     $('#rowCsvLabel').textContent = t('csv');
@@ -1114,6 +1250,12 @@
       var cat = ev.target.closest('[data-cat]');
       if (cat) { openCatSheet('edit', cat.getAttribute('data-cat')); return; }
 
+      var rcat = ev.target.closest('[data-reccat]');
+      if (rcat && recSheet) { recSheet.catId = rcat.getAttribute('data-reccat'); haptic(5); paintRecChips(); return; }
+
+      var ritem = ev.target.closest('[data-rec]');
+      if (ritem && recSheet) { openRecSheet(ritem.getAttribute('data-rec')); return; }
+
       var rec = ev.target.closest('[data-recent]');
       if (rec && sheet) {
         var ritems = ($('#recentChips') || {})._items || [];
@@ -1208,6 +1350,17 @@
     $('#setCancel').addEventListener('click', closeAllSheets);
     $('#rowLang').addEventListener('click', function () { openPicker('lang'); });
     $('#rowCountry').addEventListener('click', function () { openPicker('country'); });
+    $('#rowRecurring').addEventListener('click', function () {
+      haptic(6);
+      closeSheet($('#setSheet'));
+      setTimeout(function () { openRecSheet(null); }, 140);
+    });
+    $('#recCancel').addEventListener('click', function () {
+      closeSheet($('#recSheet'));
+      setTimeout(openSettings, 160);
+    });
+    $('#recSave').addEventListener('click', saveRec);
+    $('#recDelete').addEventListener('click', askDeleteRec);
     $('#rowBackup').addEventListener('click', function () { haptic(6); exportBackup(); });
     $('#rowCsv').addEventListener('click', function () { haptic(6); exportCsv(); });
     $('#rowRestore').addEventListener('click', function () {
@@ -1271,6 +1424,9 @@
       applyChrome();
       $('#app').hidden = false;
       setView('month');
+      setTimeout(function () {
+        if (applyRecurring(false)) renderMonth();
+      }, 500);
     }
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {

@@ -1105,6 +1105,41 @@ html[dir="rtl"] .set-chev{transform:scaleX(-1)}
   padding:2px 4px;
 }
 .set-version{opacity:.7;padding-bottom:6px}
+
+/* ============================================================
+   المصاريف الثابتة
+   ============================================================ */
+.sheet-rec{max-height:92dvh}
+.rec-body{
+  padding:6px 16px calc(8px + env(safe-area-inset-bottom));
+  display:grid;
+  gap:12px;
+  overflow-y:auto;
+}
+.rec-list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.rec-empty{font-size:13.5px;color:var(--muted);padding:10px 4px}
+.rec-item{
+  display:flex;align-items:center;gap:11px;width:100%;
+  padding:10px 12px;border-radius:14px;border:1px solid var(--line);
+  background:var(--card-2);text-align:start;
+}
+.rec-item.is-active{border-color:var(--green);background:var(--green-dim)}
+.rec-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);flex:0 0 34px}
+.rec-ico svg{width:17px;height:17px;color:var(--c)}
+.rec-main{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.rec-name{font-size:14.5px;font-weight:500;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rec-meta{font-size:12px;color:var(--muted)}
+.rec-amt{font-size:15px;font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.rec-form{display:grid;gap:12px;padding-top:6px;border-top:1px solid var(--line)}
+.rec-row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rec-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;width:100%}
+.rec-chips::-webkit-scrollbar{display:none}
+.sheet-rec .field input{
+  width:100%;min-height:46px;padding:0 12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card-2);color:var(--ink);
+  font-family:inherit;font-size:16px;
+}
+.sheet-rec .field input:focus{outline:none;border-color:var(--green)}
 .set-link{display:inline-block;color:var(--green);text-decoration:underline;text-underline-offset:3px}
 
 .sheet-pick .pick-list{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
