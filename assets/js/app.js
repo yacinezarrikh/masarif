@@ -634,7 +634,9 @@
     $('#entriesList').innerHTML = groups.map(function (g) {
       var rowsHtml = g.items.map(function (e) {
         var c = catOf(e);
-        return '<button class="entry" type="button" data-exp="' + esc(e.id) + '">' +
+        var a11yName = [catName(c), e.note || '', fmt(Number(e.amount)) + ' ' + F.curLabel, dayLabel(e.date)]
+          .filter(function (part) { return part; }).join(' · ');
+        return '<button class="entry" type="button" data-exp="' + esc(e.id) + '" aria-label="' + esc(a11yName) + '">' +
           '<span class="entry-ico c-' + esc(c.color) + '">' + svgIcon(c.icon) + '</span>' +
           '<span class="entry-main">' +
             '<span class="entry-name">' + esc(catName(c)) + '</span>' +
@@ -1019,11 +1021,15 @@
   function openSheet(node) {
     hideToast();
     if (openNodes.indexOf(node) === -1) openNodes.push(node);
+    if (!node.hasAttribute('tabindex')) node.setAttribute('tabindex', '-1');
+    node._opener = document.activeElement;
     node.hidden = false;
     document.body.style.overflow = 'hidden';
     requestAnimationFrame(function () {
       node.classList.add('is-open');
       $('#backdrop').classList.add('is-open');
+      /* القارئ الصوتي خاصو يدخل للورقة، بلا ما تطلع لوحة الأرقام */
+      try { node.focus({ preventScroll: true }); } catch (err) { node.focus(); }
     });
   }
 
@@ -1034,6 +1040,11 @@
     node.classList.remove('is-open');
     if (!openNodes.length) $('#backdrop').classList.remove('is-open');
     if (!openNodes.length) document.body.style.overflow = '';
+    var back = node._opener;
+    node._opener = null;
+    if (!openNodes.length && back && back.isConnected && back.focus) {
+      try { back.focus({ preventScroll: true }); } catch (err2) { back.focus(); }
+    }
     setTimeout(function () { if (!node.classList.contains('is-open')) node.hidden = true; }, 320);
   }
 
@@ -1452,6 +1463,18 @@
     });
 
     document.addEventListener('keydown', function (ev) {
+      /* التاب كيدور داخل الورقة المفتوحة، ما كيخرجش للخلف */
+      if (ev.key === 'Tab' && openNodes.length) {
+        var top = openNodes[openNodes.length - 1];
+        var f = [].slice.call(top.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'))
+          .filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+        if (!f.length) { ev.preventDefault(); top.focus(); return; }
+        var first = f[0], last = f[f.length - 1], act = document.activeElement;
+        if (ev.shiftKey) {
+          if (act === top || act === first || !top.contains(act)) { ev.preventDefault(); last.focus(); }
+        } else if (act === last || !top.contains(act)) { ev.preventDefault(); first.focus(); }
+        return;
+      }
       if (ev.key === 'Escape') {
         if (picker) { closePicker(); return; }
         if (openNodes.length) { closeAllSheets(); return; }
