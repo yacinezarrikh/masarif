@@ -2,7 +2,7 @@
    القاعدة: هاد العامل ما عمرو يمنع الصفحة من الظهور.
    إلا طاحت الشبكة و الكاش خاوي، كيرجع صفحة بسيطة فيها «عاود جرب»، ماشي خطأ. */
 
-const CACHE = 'masarif-v9';
+const CACHE = 'masarif-v8';
 const NAV_TIMEOUT = 5000;
 
 const ASSETS = [
@@ -10,6 +10,7 @@ const ASSETS = [
   './index.html',
   './privacy.html',
   './manifest.webmanifest',
+  './assets/css/fonts.css',
   './assets/css/app.css',
   './assets/js/i18n-core.js',
   './assets/js/i18n.js',
