@@ -2,7 +2,7 @@
    القاعدة: هاد العامل ما عمرو يمنع الصفحة من الظهور.
    إلا طاحت الشبكة و الكاش خاوي، كيرجع صفحة بسيطة فيها «عاود جرب»، ماشي خطأ. */
 
-const CACHE = 'masarif-v5';
+const CACHE = 'masarif-v6';
 const NAV_TIMEOUT = 5000;
 
 const ASSETS = [
@@ -108,11 +108,29 @@ function handleNavigation(req) {
   });
 }
 
-/* باقي الملفات: الكاش أولاً، و إلا ما كانش كنجيبو من الشبكة */
+/* الملفات اللي كتتبدل مع كل نسخة (HTML/CSS/JS): الشبكة أولاً، و الكاش احتياط.
+   هادشي كيمنع تخلاط نسخة جديدة ديال HTML مع CSS قديم من الكاش. */
+function isCode(url) {
+  return /\.(html|css|js|webmanifest)$/.test(url.pathname) || url.pathname === '/' || url.pathname.slice(-1) === '/';
+}
+
+function handleCode(req) {
+  return fetch(req).then(function (res) { return putInCache(req, res); })
+    .catch(function () {
+      return caches.match(req).then(function (hit) {
+        return hit || caches.match('./index.html');
+      });
+    });
+}
+
+/* التصاور و الخطوط: الكاش أولاً، و كنجددو فـ الخلفية */
 function handleAsset(req) {
   return caches.match(req).then(function (hit) {
+    var network = fetch(req).then(function (res) { return putInCache(req, res); }).catch(function () { return null; });
     if (hit) return hit;
-    return fetch(req).then(function (res) { return putInCache(req, res); });
+    return network.then(function (res) {
+      return res || new Response('', { status: 504, statusText: 'offline' });
+    });
   });
 }
 
@@ -127,6 +145,10 @@ self.addEventListener('fetch', function (event) {
 
     if (req.mode === 'navigate') {
       event.respondWith(handleNavigation(req));
+      return;
+    }
+    if (isCode(url)) {
+      event.respondWith(handleCode(req));
       return;
     }
     event.respondWith(handleAsset(req));

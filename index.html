@@ -215,7 +215,13 @@
     </label>
     <label class="field">
       <span class="field-label" id="dateLabel">—</span>
-      <input type="date" id="dateInput">
+      <div class="date-wrap">
+        <button type="button" class="date-btn" id="dateBtn" aria-labelledby="dateLabel">
+          <span id="dateShow">—</span>
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M4 10h16M9 3.5v4M15 3.5v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+        <input type="date" id="dateInput" class="date-native" tabindex="-1" aria-hidden="true">
+      </div>
     </label>
   </div>
 

@@ -720,6 +720,7 @@
     $('#noteInput').value = sheet.note;
     $('#dateInput').value = sheet.date;
     $('#dateInput').max = todayKey();
+    showSheetDate();
     $('#detailsToggleText').textContent = t('details');
 
     renderKeypad();
@@ -795,6 +796,16 @@
     $('#saveBtn').disabled = amountValue() <= 0;
   }
 
+  function showSheetDate() {
+    var v = $('#dateInput').value || todayKey();
+    var out = v;
+    try {
+      out = new Intl.DateTimeFormat(nLocale, { day: 'numeric', month: 'long', year: 'numeric' }).format(parseDateKey(v));
+    } catch (e) { out = v; }
+    var el = $('#dateShow');
+    if (el) el.textContent = out;
+  }
+
   function renderDetails() {
     $('#detailsPanel').hidden = !sheet.showDetails;
     $('#keypad').style.display = sheet.showDetails ? 'none' : '';
@@ -826,7 +837,7 @@
 
   function saveExpense() {
     var amount = amountValue();
-    if (amount <= 0) return;
+    if (amount <= 0) { showToast(t('needAmount')); $('#keypad').classList.add('is-nudge'); setTimeout(function () { $('#keypad').classList.remove('is-nudge'); }, 500); return; }
     if (F.digits === 0) amount = Math.round(amount);
     var wasEdit = sheet.mode === 'edit';
     var dateStr = $('#dateInput').value || todayKey();
@@ -1376,6 +1387,15 @@
     $('#sheetCancel').addEventListener('click', closeAllSheets);
     $('#saveBtn').addEventListener('click', saveExpense);
     $('#deleteBtn').addEventListener('click', askDeleteExpense);
+    $('#dateBtn').addEventListener('click', function () {
+      var inp = $('#dateInput');
+      try { if (inp.showPicker) { inp.showPicker(); return; } } catch (e) {}
+      inp.focus();
+      inp.click();
+    });
+    $('#dateInput').addEventListener('change', function () { showSheetDate(); });
+    $('#dateInput').addEventListener('input', function () { showSheetDate(); });
+
     $('#detailsToggle').addEventListener('click', function () {
       if (!sheet) return;
       sheet.showDetails = !sheet.showDetails;

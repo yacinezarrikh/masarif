@@ -53,6 +53,7 @@ Object.assign(I18N.S, {
     cFood: 'طعام', cTransport: 'نقل', cHome: 'بيت', cHealth: 'صحة', cEdu: 'تعليم', cOther: 'أخرى',
     needOneCat: 'خاص تبقى فئة وحدة على الأقل',
     syncedOtherTab: 'تحدّثت المعطيات من تاب آخر',
+    needAmount: 'دخل المبلغ الأول',
   },
   fr: {
     name: 'Dépenses', month: 'Mois', cats: 'Catégories', settings: 'Réglages',
@@ -108,6 +109,7 @@ Object.assign(I18N.S, {
     cFood: 'Alimentation', cTransport: 'Transport', cHome: 'Logement', cHealth: 'Santé', cEdu: 'Éducation', cOther: 'Autre',
     needOneCat: 'Il faut garder au moins une catégorie',
     syncedOtherTab: 'Données mises à jour depuis un autre onglet',
+    needAmount: 'Entrez d’abord le montant',
   },
   en: {
     name: 'Expenses', month: 'Month', cats: 'Categories', settings: 'Settings',
@@ -163,6 +165,7 @@ Object.assign(I18N.S, {
     cFood: 'Food', cTransport: 'Transport', cHome: 'Home', cHealth: 'Health', cEdu: 'Education', cOther: 'Other',
     needOneCat: 'Keep at least one category',
     syncedOtherTab: 'Updated from another tab',
+    needAmount: 'Enter the amount first',
   },
   es: {
     name: 'Gastos', month: 'Mes', cats: 'Categorías', settings: 'Ajustes',
@@ -236,6 +239,7 @@ Object.assign(I18N.S, {
     restoreValue: 'Elige un archivo de copia',
     needOneCat: 'Deja al menos una categoría',
     syncedOtherTab: 'Datos actualizados desde otra pestaña',
+    needAmount: 'Escribe primero el importe',
   },
   de: {
     name: 'Ausgaben', month: 'Monat', cats: 'Kategorien', settings: 'Einstellungen',
@@ -309,6 +313,7 @@ Object.assign(I18N.S, {
     restoreValue: 'Sicherungsdatei wählen',
     needOneCat: 'Mindestens eine Kategorie behalten',
     syncedOtherTab: 'Von einem anderen Tab aktualisiert',
+    needAmount: 'Gib zuerst den Betrag ein',
   },
   it: {
     name: 'Spese', month: 'Mese', cats: 'Categorie', settings: 'Impostazioni',
@@ -382,6 +387,7 @@ Object.assign(I18N.S, {
     restoreValue: 'Scegli un file di backup',
     needOneCat: 'Tieni almeno una categoria',
     syncedOtherTab: 'Dati aggiornati da un’altra scheda',
+    needAmount: 'Inserisci prima l’importo',
   },
   pt: {
     name: 'Despesas', month: 'Mês', cats: 'Categorias', settings: 'Configurações',
@@ -455,6 +461,7 @@ Object.assign(I18N.S, {
     restoreValue: 'Escolher um ficheiro de cópia',
     needOneCat: 'Mantenha pelo menos uma categoria',
     syncedOtherTab: 'Dados atualizados de outro separador',
+    needAmount: 'Indique primeiro o valor',
   }
 });
 /* الترجمة — دفعة 2: nl, tr, ru, fa, ur, hi */
@@ -531,6 +538,7 @@ Object.assign(I18N.S, {
     restoreValue: 'Kies een back-upbestand',
     needOneCat: 'Houd minstens één categorie',
     syncedOtherTab: 'Bijgewerkt vanuit een ander tabblad',
+    needAmount: 'Vul eerst het bedrag in',
   },
   tr: {
     name: 'Giderler', month: 'Ay', cats: 'Kategoriler', settings: 'Ayarlar',
@@ -604,6 +612,7 @@ Object.assign(I18N.S, {
     restoreValue: 'Bir yedek dosyası seç',
     needOneCat: 'En az bir kategori kalmalı',
     syncedOtherTab: 'Başka bir sekmeden güncellendi',
+    needAmount: 'Önce tutarı gir',
   },
   ru: {
     name: 'Расходы', month: 'Месяц', cats: 'Категории', settings: 'Настройки',
@@ -677,6 +686,7 @@ Object.assign(I18N.S, {
     restoreValue: 'Выберите файл копии',
     needOneCat: 'Оставьте хотя бы одну категорию',
     syncedOtherTab: 'Обновлено из другой вкладки',
+    needAmount: 'Сначала введите сумму',
   },
   fa: {
     name: 'هزینه‌ها', month: 'ماه', cats: 'دسته‌ها', settings: 'تنظیمات',
@@ -750,6 +760,7 @@ Object.assign(I18N.S, {
     restoreValue: 'یک فایل پشتیبان انتخاب کن',
     needOneCat: 'حداقل یک دسته باید بماند',
     syncedOtherTab: 'از زبانه دیگر به‌روز شد',
+    needAmount: 'اول مبلغ را وارد کن',
   },
   ur: {
     name: 'اخراجات', month: 'مہینہ', cats: 'زمرے', settings: 'ترتیبات',
@@ -823,6 +834,7 @@ Object.assign(I18N.S, {
     restoreValue: 'بیک اپ فائل چنیں',
     needOneCat: 'کم از کم ایک زمرہ رکھیں',
     syncedOtherTab: 'دوسرے ٹیب سے اپ ڈیٹ ہوا',
+    needAmount: 'پہلے رقم درج کریں',
   },
   hi: {
     name: 'खर्च', month: 'महीना', cats: 'श्रेणियाँ', settings: 'सेटिंग्स',
@@ -896,6 +908,7 @@ Object.assign(I18N.S, {
     restoreValue: 'बैकअप फ़ाइल चुनें',
     needOneCat: 'कम से कम एक श्रेणी रखें',
     syncedOtherTab: 'दूसरे टैब से अपडेट हुआ',
+    needAmount: 'पहले रकम डालें',
   }
 });
 /* الترجمة — دفعة 3: bn, id, vi, zh, ja, ko */
@@ -972,6 +985,7 @@ Object.assign(I18N.S, {
     restoreValue: 'ব্যাকআপ ফাইল বাছুন',
     needOneCat: 'অন্তত একটি শ্রেণি রাখুন',
     syncedOtherTab: 'অন্য ট্যাব থেকে হালনাগাদ হয়েছে',
+    needAmount: 'আগে পরিমাণ লিখুন',
   },
   id: {
     name: 'Pengeluaran', month: 'Bulan', cats: 'Kategori', settings: 'Pengaturan',
@@ -1045,6 +1059,7 @@ Object.assign(I18N.S, {
     restoreValue: 'Pilih file cadangan',
     needOneCat: 'Sisakan minimal satu kategori',
     syncedOtherTab: 'Diperbarui dari tab lain',
+    needAmount: 'Isi jumlahnya dulu',
   },
   vi: {
     name: 'Chi tiêu', month: 'Tháng', cats: 'Danh mục', settings: 'Cài đặt',
@@ -1118,6 +1133,7 @@ Object.assign(I18N.S, {
     restoreValue: 'Chọn tệp sao lưu',
     needOneCat: 'Giữ lại ít nhất một danh mục',
     syncedOtherTab: 'Đã cập nhật từ tab khác',
+    needAmount: 'Nhập số tiền trước',
   },
   zh: {
     name: '支出', month: '月份', cats: '分类', settings: '设置',
@@ -1191,6 +1207,7 @@ Object.assign(I18N.S, {
     restoreValue: '选择备份文件',
     needOneCat: '至少保留一个分类',
     syncedOtherTab: '已从另一个标签页更新',
+    needAmount: '请先输入金额',
   },
   ja: {
     name: '支出', month: '月', cats: 'カテゴリ', settings: '設定',
@@ -1264,6 +1281,7 @@ Object.assign(I18N.S, {
     restoreValue: 'バックアップファイルを選ぶ',
     needOneCat: 'カテゴリは1つ以上必要です',
     syncedOtherTab: '別のタブから更新しました',
+    needAmount: '先に金額を入力してください',
   },
   ko: {
     name: '지출', month: '월', cats: '카테고리', settings: '설정',
@@ -1337,6 +1355,7 @@ Object.assign(I18N.S, {
     restoreValue: '백업 파일 선택',
     needOneCat: '분류를 하나 이상 남겨 주세요',
     syncedOtherTab: '다른 탭에서 업데이트했습니다',
+    needAmount: '먼저 금액을 입력하세요',
   }
 });
 

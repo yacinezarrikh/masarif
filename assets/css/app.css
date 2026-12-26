@@ -274,6 +274,12 @@ body.is-cats .brand{display:none}
 .budget-hint button{
   white-space:nowrap;
   flex:0 0 auto;
+  min-height:44px;
+  min-width:44px;
+  padding:0 10px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   color:var(--green);
   font-weight:600;
   font-size:13px;
@@ -410,12 +416,17 @@ body.is-cats .brand{display:none}
 .entry-main{min-width:0}
 .entry-name{display:block;font-size:15px;font-weight:500;color:var(--ink)}
 .entry-note{
-  display:block;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  line-clamp:2;
   font-size:12.5px;
   color:var(--muted);
-  white-space:nowrap;
+  white-space:normal;
   overflow:hidden;
-  text-overflow:ellipsis;
+  overflow-wrap:anywhere;
+  unicode-bidi:plaintext;
+  text-align:start;
 }
 .entry-amt{
   font-size:15.5px;
@@ -770,6 +781,8 @@ body.is-cats .brand{display:none}
 .keypad .key-del svg{width:23px;height:23px;color:var(--ink-2)}
 .keypad .key-comma{font-size:24px;color:var(--ink-2)}
 .keypad .key-comma.is-off{opacity:.25;color:var(--muted)}
+@keyframes masarif-nudge{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.keypad.is-nudge{animation:masarif-nudge .3s ease}
 
 /* التفاصيل */
 .details-panel{
@@ -1142,6 +1155,18 @@ html[dir="rtl"] .set-chev{transform:scaleX(-1)}
   font-family:inherit;font-size:16px;
 }
 .sheet-rec .field input:focus{outline:none;border-color:var(--green)}
+
+/* خانة التاريخ: كنوريو التاريخ بالترتيب المغربي (نهار/شهر/عام) */
+.date-wrap{position:relative}
+.date-btn{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;min-height:46px;padding:0 12px;border-radius:12px;
+  border:1px solid var(--line);background:var(--card-2);color:var(--ink);
+  font-family:inherit;font-size:16px;text-align:start;
+}
+.date-btn:active{background:var(--green-dim)}
+.date-btn svg{width:18px;height:18px;color:var(--muted);flex:0 0 18px}
+.date-native{position:absolute;inset-inline-start:0;bottom:0;width:1px;height:1px;opacity:0;pointer-events:none;border:0;padding:0}
 .set-link{display:inline-flex;align-items:center;min-height:44px;padding-block:6px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
 
 .sheet-pick .pick-list{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
