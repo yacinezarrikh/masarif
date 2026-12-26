@@ -259,6 +259,7 @@
 
   function csvCell(v) {
     var s = String(v == null ? '' : v);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
     return '"' + s.replace(/"/g, '""') + '"';
   }
 
@@ -414,7 +415,8 @@
     var day = parseInt($('#recDay').value, 10);
     if (!day || day < 1) day = 1;
     if (day > 28) day = 28;
-    var note = $('#recNote').value.trim();
+    var note = $('#recNote').value.trim().slice(0, 60);
+    if (F.digits === 0) amount = Math.round(amount);
     var wasEdit = !!recSheet.id;
 
     if (wasEdit) {
@@ -714,7 +716,11 @@
 
   function renderKeypad() {
     var keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', ',', '0', 'del'];
+    var noDec = F.digits === 0;
     $('#keypad').innerHTML = keys.map(function (k) {
+      if (k === ',' && noDec) {
+        return '<button type="button" class="key-comma is-off" data-key="," disabled aria-hidden="true">' + esc(F.dec) + '</button>';
+      }
       if (k === 'del') {
         return '<button type="button" data-key="del" class="key-del" aria-label="del"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5h11v14H9l-6-7 6-7z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.5 9.5l4 5M16.5 9.5l-4 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>';
       }
@@ -785,6 +791,7 @@
     if (k === 'del') {
       s = s.slice(0, -1);
     } else if (k === ',') {
+      if (F.digits === 0) return;
       if (!s) s = '0.';
       else if (s.indexOf('.') === -1) s = s + '.';
     } else {
@@ -804,9 +811,10 @@
   function saveExpense() {
     var amount = amountValue();
     if (amount <= 0) return;
+    if (F.digits === 0) amount = Math.round(amount);
     var wasEdit = sheet.mode === 'edit';
     var dateStr = $('#dateInput').value || todayKey();
-    var note = $('#noteInput').value.trim();
+    var note = $('#noteInput').value.trim().slice(0, 60);
     var catId = sheet.catId;
 
     if (wasEdit) {
@@ -1178,6 +1186,7 @@
     $('#pickSearchWrap').hidden = kind !== 'country';
     $('#pickSearch').value = '';
     $('#pickSearch').setAttribute('placeholder', t('search'));
+    $('#pickSearch').setAttribute('aria-label', t('search'));
     $('#pickEmpty').textContent = t('noResults');
     $('#pickEmpty').hidden = true;
     paintPicker('');
@@ -1433,12 +1442,16 @@
         navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
           if (reg && reg.update) { reg.update().catch(function () {}); }
         }).catch(function () {});
-        /* إلا بدل عامل الخدمة و الصفحة مازال على النسخة القديمة، نعاودو نحملوها مرة وحدة */
+        /* إلا بدل عامل الخدمة و الصفحة مازال على النسخة القديمة، نعاودو نحملوها مرة وحدة.
+           فـ أول زيارة ما كنعاودوش: العامل الجديد كياخد التحكم و الصفحة مازال خدامة مزيان،
+           و إعادة التحميل كتقدر تقطع اللي كيكتب (مثلا فـ شاشة أول تشغيل). */
+        var hadController = !!navigator.serviceWorker.controller;
         var reloaded = false;
         navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (!hadController) { hadController = true; return; }
           if (reloaded) return;
           reloaded = true;
-          if (navigator.serviceWorker.controller) location.reload();
+          location.reload();
         });
       });
     }

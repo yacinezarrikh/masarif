@@ -12,7 +12,7 @@
   --card-2:#faf8f2;
   --ink:#15201c;
   --ink-2:#3a4642;
-  --muted:#6f7a74;
+  --muted:#626c66;
   --line:rgba(21,32,28,.11);
   --line-2:rgba(21,32,28,.2);
   --green:#0e5a46;
@@ -642,9 +642,10 @@ body.is-cats .brand{display:none}
 .sheet-cancel{
   font-size:14.5px;
   color:var(--muted);
-  padding:10px 8px;
+  padding:10px 10px;
   justify-self:start;
   min-height:44px;
+  min-width:44px;
 }
 .sheet-head-spacer{justify-self:end;width:1px}
 
@@ -726,8 +727,8 @@ body.is-cats .brand{display:none}
   display:inline-flex;
   align-items:center;
   gap:7px;
-  height:34px;
-  padding:0 12px;
+  height:44px;
+  padding:0 14px;
   border-radius:999px;
   border:1px dashed var(--line);
   background:transparent;
@@ -768,6 +769,7 @@ body.is-cats .brand{display:none}
 .keypad button:active{background:var(--green-dim);transform:scale(.97)}
 .keypad .key-del svg{width:23px;height:23px;color:var(--ink-2)}
 .keypad .key-comma{font-size:24px;color:var(--ink-2)}
+.keypad .key-comma.is-off{opacity:.25;color:var(--muted)}
 
 /* التفاصيل */
 .details-panel{
@@ -1140,7 +1142,7 @@ html[dir="rtl"] .set-chev{transform:scaleX(-1)}
   font-family:inherit;font-size:16px;
 }
 .sheet-rec .field input:focus{outline:none;border-color:var(--green)}
-.set-link{display:inline-block;color:var(--green);text-decoration:underline;text-underline-offset:3px}
+.set-link{display:inline-flex;align-items:center;min-height:44px;padding-block:6px;color:var(--green);text-decoration:underline;text-underline-offset:3px}
 
 .sheet-pick .pick-list{padding:0 16px calc(16px + env(safe-area-inset-bottom))}
 .sheet-pick .search-wrap{margin:12px 16px 0}
