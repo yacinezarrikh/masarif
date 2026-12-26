@@ -50,7 +50,9 @@ Object.assign(I18N.S, {
     langTitle: 'اختر لغتك', langHint: 'يمكنك تغييرها من الإعدادات في أي وقت.',
     countryTitle: 'أين تسكن؟', countryHint: 'هذا يحدّد العملة وطريقة كتابة الأرقام والتواريخ.',
     search: 'ابحث عن بلد', cont: 'متابعة', start: 'ابدأ',
-    cFood: 'طعام', cTransport: 'نقل', cHome: 'بيت', cHealth: 'صحة', cEdu: 'تعليم', cOther: 'أخرى'
+    cFood: 'طعام', cTransport: 'نقل', cHome: 'بيت', cHealth: 'صحة', cEdu: 'تعليم', cOther: 'أخرى',
+    needOneCat: 'خاص تبقى فئة وحدة على الأقل',
+    syncedOtherTab: 'تحدّثت المعطيات من تاب آخر',
   },
   fr: {
     name: 'Dépenses', month: 'Mois', cats: 'Catégories', settings: 'Réglages',
@@ -103,7 +105,9 @@ Object.assign(I18N.S, {
     langTitle: 'Choisissez votre langue', langHint: 'Vous pourrez la changer dans les réglages.',
     countryTitle: 'Où habitez-vous ?', countryHint: 'Cela définit la devise et l’écriture des nombres et des dates.',
     search: 'Chercher un pays', cont: 'Continuer', start: 'Commencer',
-    cFood: 'Alimentation', cTransport: 'Transport', cHome: 'Logement', cHealth: 'Santé', cEdu: 'Éducation', cOther: 'Autre'
+    cFood: 'Alimentation', cTransport: 'Transport', cHome: 'Logement', cHealth: 'Santé', cEdu: 'Éducation', cOther: 'Autre',
+    needOneCat: 'Il faut garder au moins une catégorie',
+    syncedOtherTab: 'Données mises à jour depuis un autre onglet',
   },
   en: {
     name: 'Expenses', month: 'Month', cats: 'Categories', settings: 'Settings',
@@ -156,7 +160,9 @@ Object.assign(I18N.S, {
     langTitle: 'Choose your language', langHint: 'You can change it later in settings.',
     countryTitle: 'Where do you live?', countryHint: 'This sets your currency and how numbers and dates look.',
     search: 'Search for a country', cont: 'Continue', start: 'Start',
-    cFood: 'Food', cTransport: 'Transport', cHome: 'Home', cHealth: 'Health', cEdu: 'Education', cOther: 'Other'
+    cFood: 'Food', cTransport: 'Transport', cHome: 'Home', cHealth: 'Health', cEdu: 'Education', cOther: 'Other',
+    needOneCat: 'Keep at least one category',
+    syncedOtherTab: 'Updated from another tab',
   },
   es: {
     name: 'Gastos', month: 'Mes', cats: 'Categorías', settings: 'Ajustes',
@@ -228,6 +234,8 @@ Object.assign(I18N.S, {
     restoreDone: 'Restaurados {n} gastos',
     restoreReady: '{n} gastos en ese archivo. Pulsa Restaurar otra vez para confirmar.',
     restoreValue: 'Elige un archivo de copia',
+    needOneCat: 'Deja al menos una categoría',
+    syncedOtherTab: 'Datos actualizados desde otra pestaña',
   },
   de: {
     name: 'Ausgaben', month: 'Monat', cats: 'Kategorien', settings: 'Einstellungen',
@@ -299,6 +307,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n} Ausgaben wiederhergestellt',
     restoreReady: '{n} Ausgaben in dieser Datei. Nochmal auf Wiederherstellen tippen.',
     restoreValue: 'Sicherungsdatei wählen',
+    needOneCat: 'Mindestens eine Kategorie behalten',
+    syncedOtherTab: 'Von einem anderen Tab aktualisiert',
   },
   it: {
     name: 'Spese', month: 'Mese', cats: 'Categorie', settings: 'Impostazioni',
@@ -370,6 +380,8 @@ Object.assign(I18N.S, {
     restoreDone: 'Ripristinate {n} spese',
     restoreReady: '{n} spese in quel file. Tocca di nuovo Ripristina per confermare.',
     restoreValue: 'Scegli un file di backup',
+    needOneCat: 'Tieni almeno una categoria',
+    syncedOtherTab: 'Dati aggiornati da un’altra scheda',
   },
   pt: {
     name: 'Despesas', month: 'Mês', cats: 'Categorias', settings: 'Configurações',
@@ -441,6 +453,8 @@ Object.assign(I18N.S, {
     restoreDone: 'Restauradas {n} despesas',
     restoreReady: '{n} despesas nesse ficheiro. Toque em Restaurar outra vez para confirmar.',
     restoreValue: 'Escolher um ficheiro de cópia',
+    needOneCat: 'Mantenha pelo menos uma categoria',
+    syncedOtherTab: 'Dados atualizados de outro separador',
   }
 });
 /* الترجمة — دفعة 2: nl, tr, ru, fa, ur, hi */
@@ -515,6 +529,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n} uitgaven hersteld',
     restoreReady: '{n} uitgaven in dat bestand. Tik nog eens op Herstellen om te bevestigen.',
     restoreValue: 'Kies een back-upbestand',
+    needOneCat: 'Houd minstens één categorie',
+    syncedOtherTab: 'Bijgewerkt vanuit een ander tabblad',
   },
   tr: {
     name: 'Giderler', month: 'Ay', cats: 'Kategoriler', settings: 'Ayarlar',
@@ -586,6 +602,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n} harcama geri yüklendi',
     restoreReady: 'Bu dosyada {n} harcama var. Onaylamak için Geri yükle’ye tekrar dokun.',
     restoreValue: 'Bir yedek dosyası seç',
+    needOneCat: 'En az bir kategori kalmalı',
+    syncedOtherTab: 'Başka bir sekmeden güncellendi',
   },
   ru: {
     name: 'Расходы', month: 'Месяц', cats: 'Категории', settings: 'Настройки',
@@ -657,6 +675,8 @@ Object.assign(I18N.S, {
     restoreDone: 'Восстановлено расходов: {n}',
     restoreReady: 'В файле {n} расходов. Нажмите «Восстановить» ещё раз для подтверждения.',
     restoreValue: 'Выберите файл копии',
+    needOneCat: 'Оставьте хотя бы одну категорию',
+    syncedOtherTab: 'Обновлено из другой вкладки',
   },
   fa: {
     name: 'هزینه‌ها', month: 'ماه', cats: 'دسته‌ها', settings: 'تنظیمات',
@@ -728,6 +748,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n} خرج بازگردانده شد',
     restoreReady: '{n} خرج در این فایل است. برای تأیید دوباره «بازگردانی» را بزن.',
     restoreValue: 'یک فایل پشتیبان انتخاب کن',
+    needOneCat: 'حداقل یک دسته باید بماند',
+    syncedOtherTab: 'از زبانه دیگر به‌روز شد',
   },
   ur: {
     name: 'اخراجات', month: 'مہینہ', cats: 'زمرے', settings: 'ترتیبات',
@@ -799,6 +821,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n} اخراجات بحال ہو گئے',
     restoreReady: 'اس فائل میں {n} اخراجات ہیں۔ تصدیق کے لیے دوبارہ «بحال کریں» دبائیں۔',
     restoreValue: 'بیک اپ فائل چنیں',
+    needOneCat: 'کم از کم ایک زمرہ رکھیں',
+    syncedOtherTab: 'دوسرے ٹیب سے اپ ڈیٹ ہوا',
   },
   hi: {
     name: 'खर्च', month: 'महीना', cats: 'श्रेणियाँ', settings: 'सेटिंग्स',
@@ -870,6 +894,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n} खर्च बहाल हुए',
     restoreReady: 'उस फ़ाइल में {n} खर्च हैं। पुष्टि के लिए फिर «बहाल करें» दबाएँ।',
     restoreValue: 'बैकअप फ़ाइल चुनें',
+    needOneCat: 'कम से कम एक श्रेणी रखें',
+    syncedOtherTab: 'दूसरे टैब से अपडेट हुआ',
   }
 });
 /* الترجمة — دفعة 3: bn, id, vi, zh, ja, ko */
@@ -944,6 +970,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n} খরচ ফিরে এসেছে',
     restoreReady: 'ওই ফাইলে {n} খরচ আছে। নিশ্চিত করতে আবার «ফিরিয়ে আনুন» চাপুন।',
     restoreValue: 'ব্যাকআপ ফাইল বাছুন',
+    needOneCat: 'অন্তত একটি শ্রেণি রাখুন',
+    syncedOtherTab: 'অন্য ট্যাব থেকে হালনাগাদ হয়েছে',
   },
   id: {
     name: 'Pengeluaran', month: 'Bulan', cats: 'Kategori', settings: 'Pengaturan',
@@ -1015,6 +1043,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n} pengeluaran dipulihkan',
     restoreReady: '{n} pengeluaran di file itu. Ketuk Pulihkan lagi untuk konfirmasi.',
     restoreValue: 'Pilih file cadangan',
+    needOneCat: 'Sisakan minimal satu kategori',
+    syncedOtherTab: 'Diperbarui dari tab lain',
   },
   vi: {
     name: 'Chi tiêu', month: 'Tháng', cats: 'Danh mục', settings: 'Cài đặt',
@@ -1086,6 +1116,8 @@ Object.assign(I18N.S, {
     restoreDone: 'Đã khôi phục {n} chi tiêu',
     restoreReady: 'Tệp có {n} chi tiêu. Nhấn Khôi phục lần nữa để xác nhận.',
     restoreValue: 'Chọn tệp sao lưu',
+    needOneCat: 'Giữ lại ít nhất một danh mục',
+    syncedOtherTab: 'Đã cập nhật từ tab khác',
   },
   zh: {
     name: '支出', month: '月份', cats: '分类', settings: '设置',
@@ -1157,6 +1189,8 @@ Object.assign(I18N.S, {
     restoreDone: '已恢复 {n} 条支出',
     restoreReady: '该文件有 {n} 条支出。再点一次“恢复”确认。',
     restoreValue: '选择备份文件',
+    needOneCat: '至少保留一个分类',
+    syncedOtherTab: '已从另一个标签页更新',
   },
   ja: {
     name: '支出', month: '月', cats: 'カテゴリ', settings: '設定',
@@ -1228,6 +1262,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n} 件の支出を復元しました',
     restoreReady: 'このファイルには {n} 件の支出があります。もう一度「復元」を押して確認してください。',
     restoreValue: 'バックアップファイルを選ぶ',
+    needOneCat: 'カテゴリは1つ以上必要です',
+    syncedOtherTab: '別のタブから更新しました',
   },
   ko: {
     name: '지출', month: '월', cats: '카테고리', settings: '설정',
@@ -1299,6 +1335,8 @@ Object.assign(I18N.S, {
     restoreDone: '{n}건의 지출을 복원했습니다',
     restoreReady: '이 파일에 {n}건의 지출이 있습니다. 확인하려면 복원을 한 번 더 누르세요.',
     restoreValue: '백업 파일 선택',
+    needOneCat: '분류를 하나 이상 남겨 주세요',
+    syncedOtherTab: '다른 탭에서 업데이트했습니다',
   }
 });
 

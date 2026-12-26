@@ -504,6 +504,19 @@
   /* ---------------- الحساب ---------------- */
   function catById(id) { return data.cats.filter(function (c) { return c.id === id; })[0] || null; }
   function catOf(e) { return catById(e.catId) || catById('other') || data.cats[0]; }
+
+  /* حماية: التطبيق ما كيخدمش بلا فئات. إلا بقا بلا فئة، كنرجعو الفئات الافتراضية. */
+  function ensureCats() {
+    if (!data || !data.cats || !data.cats.length) {
+      if (!data) return;
+      data.cats = DEFAULT_CATS.map(function (x) { return Object.assign({}, x); });
+      data.settings = data.settings || {};
+      if (!data.settings.lastCat || !catById(data.settings.lastCat)) data.settings.lastCat = data.cats[0].id;
+      save();
+      return true;
+    }
+    return false;
+  }
   function expensesOf(mk) {
     return data.expenses.filter(function (e) { return monthKeyOf(e.date) === mk; })
       .sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : (b.ts || 0) - (a.ts || 0); });
@@ -519,6 +532,7 @@
 
   /* ---------------- رسم الشهر ---------------- */
   function renderMonth() {
+    ensureCats();
     var mk = monthKeyOfDate(cursor);
     var list = expensesOf(mk);
     var total = sumOf(list);
@@ -646,6 +660,7 @@
 
   /* ---------------- رسم الفئات ---------------- */
   function renderCats() {
+    ensureCats();
     var totalBudget = data.cats.reduce(function (s, c) { return s + (Number(c.budget) || 0); }, 0);
     $('#catsSummary').innerHTML = totalBudget > 0
       ? '<span>' + esc(t('totalB')) + '</span><b>' + fmt(totalBudget) + '</b>'
@@ -686,6 +701,7 @@
 
   /* ---------------- ورقة المصروف ---------------- */
   function openExpenseSheet(mode, id) {
+    ensureCats();
     var editing = mode === 'edit' ? data.expenses.filter(function (e) { return e.id === id; })[0] : null;
     sheet = {
       mode: mode, id: id || null,
@@ -817,14 +833,29 @@
     var note = $('#noteInput').value.trim().slice(0, 60);
     var catId = sheet.catId;
 
+    var prevExpenses = data.expenses.slice();
+    var prevLastCat = data.settings.lastCat;
+    var editTarget = null, editPrev = null;
     if (wasEdit) {
-      var e = data.expenses.filter(function (x) { return x.id === sheet.id; })[0];
-      if (e) { e.amount = amount; e.catId = catId; e.note = note; e.date = dateStr; e.ts = Date.now(); }
+      editTarget = data.expenses.filter(function (x) { return x.id === sheet.id; })[0];
+      if (editTarget) {
+        editPrev = { amount: editTarget.amount, catId: editTarget.catId, note: editTarget.note, date: editTarget.date, ts: editTarget.ts };
+        editTarget.amount = amount; editTarget.catId = catId; editTarget.note = note; editTarget.date = dateStr; editTarget.ts = Date.now();
+      }
     } else {
       data.expenses.push({ id: uid(), amount: amount, catId: catId, note: note, date: dateStr, ts: Date.now() });
     }
     data.settings.lastCat = catId;
-    save();
+
+    /* إلا فشل التخزين (ذاكرة عامرة، تصفح خاص...) كنرجعو الحالة و كنقولوها للمستخدم،
+       بدل ما نقولو ليه «تسجل» و هو ما تسجلش. */
+    if (!save()) {
+      if (wasEdit && editTarget && editPrev) { editTarget.amount = editPrev.amount; editTarget.catId = editPrev.catId; editTarget.note = editPrev.note; editTarget.date = editPrev.date; editTarget.ts = editPrev.ts; }
+      data.expenses = prevExpenses;
+      data.settings.lastCat = prevLastCat;
+      showToast(t('saveFailed'));
+      return;
+    }
 
     var mk = monthKeyOf(dateStr);
     if (mk !== monthKeyOfDate(cursor)) {
@@ -855,7 +886,7 @@
     for (var i = 0; i < data.expenses.length; i++) if (data.expenses[i].id === sheet.id) { idx = i; break; }
     if (idx === -1) { closeAllSheets(); return; }
     var removed = data.expenses.splice(idx, 1)[0];
-    save();
+    if (!save()) { data.expenses.splice(idx, 0, removed); showToast(t('saveFailed')); return; }
     closeAllSheets();
     setView('month');
     haptic(14);
@@ -869,6 +900,7 @@
 
   /* ---------------- ورقة الفئة ---------------- */
   function openCatSheet(mode, id) {
+    ensureCats();
     var c = mode === 'edit' ? catById(id) : null;
     catSheet = {
       mode: mode, id: id || null,
@@ -929,6 +961,7 @@
     var btn = $('#catDelete');
     var id = catSheet.id;
     if (id === 'other') { showToast(t('otherLocked')); return; }
+    if (data.cats.length <= 1) { showToast(t('needOneCat')); return; }
     var affected = data.expenses.filter(function (e) { return e.catId === id; });
 
     if (!btn.classList.contains('is-confirm')) {
@@ -948,8 +981,13 @@
     if (idx === -1) { closeAllSheets(); return; }
     var removedCat = data.cats.splice(idx, 1)[0];
     var movedIds = affected.map(function (e) { return e.id; });
-    data.expenses.forEach(function (e) { if (e.catId === id) e.catId = 'other'; });
-    if (data.settings.lastCat === id) data.settings.lastCat = 'other';
+    /* إلا ما كانتش «أخرى»، كنزيدوها قبل ما ننقلو ليها المصاريف */
+    if (affected.length && !catById('other')) {
+      data.cats.push({ id: 'other', key: 'other', icon: 'dots', color: 'stone', budget: 0 });
+    }
+    var fallback = catById('other') ? 'other' : data.cats[0].id;
+    data.expenses.forEach(function (e) { if (e.catId === id) e.catId = fallback; });
+    if (data.settings.lastCat === id) data.settings.lastCat = fallback;
     save();
     closeAllSheets();
     renderCats();
@@ -1414,6 +1452,21 @@
     window.addEventListener('scroll', function () {
       $('.topbar').classList.toggle('is-stuck', window.scrollY > 4);
     }, { passive: true });
+
+    /* تاب آخر كتب فـ نفس التطبيق: نقراو النسخة الجديدة باش ما نضيعوش شي مصروف */
+    window.addEventListener('storage', function (ev) {
+      if (!ev || ev.key !== STORE || !ev.newValue || !data) return;
+      try {
+        var incoming = normalize(JSON.parse(ev.newValue));
+        if (!incoming) return;
+        data = incoming;
+        applyLocale();
+        applyChrome();
+        renderAll();
+        if (sheet) renderChips();
+        showToast(t('syncedOtherTab'));
+      } catch (e) {}
+    });
 
     document.addEventListener('visibilitychange', function () {
       if (!document.hidden && view === 'month' && data) renderMonth();
