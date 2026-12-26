@@ -1430,7 +1430,16 @@
     }
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').catch(function () {});
+        navigator.serviceWorker.register('sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
+          if (reg && reg.update) { reg.update().catch(function () {}); }
+        }).catch(function () {});
+        /* إلا بدل عامل الخدمة و الصفحة مازال على النسخة القديمة، نعاودو نحملوها مرة وحدة */
+        var reloaded = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (reloaded) return;
+          reloaded = true;
+          if (navigator.serviceWorker.controller) location.reload();
+        });
       });
     }
   }
