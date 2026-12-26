@@ -32,7 +32,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Masarif">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="stylesheet" href="assets/css/fonts.css">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/plex-ar-400-arabic.woff2">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="assets/fonts/plex-ar-400-latin.woff2">
 <link rel="stylesheet" href="assets/css/app.css">
 </head>
 <body>
@@ -407,8 +408,8 @@
   <button class="toast-action" id="toastAction" type="button" hidden></button>
 </div>
 
-<script src="assets/js/i18n-core.js"></script>
-<script src="assets/js/i18n.js"></script>
+<script src="assets/js/i18n-core.js" defer></script>
+<script src="assets/js/i18n.js" defer></script>
 <script src="assets/js/app.js" defer></script>
 </body>
 </html>
