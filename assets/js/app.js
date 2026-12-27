@@ -1356,14 +1356,16 @@
       var l = ev.target.closest('[data-lang]');
       if (l) {
         setup.lang = l.getAttribute('data-lang');
-        var L = I18N.S[setup.lang] || I18N.S.en;
-        document.documentElement.lang = setup.lang;
-        document.documentElement.dir = I18N.dirOf(setup.lang);
-        $('#setupLangTitle').textContent = L.langTitle;
-        $('#setupLangHint').textContent = L.langHint;
-        $('#langNext').textContent = L.cont;
-        renderLangList();
-        centerActive($('#langList'));
+        I18N.load(setup.lang).then(function () {
+          var L = I18N.S[setup.lang] || I18N.S.en;
+          document.documentElement.lang = setup.lang;
+          document.documentElement.dir = I18N.dirOf(setup.lang);
+          $('#setupLangTitle').textContent = L.langTitle;
+          $('#setupLangHint').textContent = L.langHint;
+          $('#langNext').textContent = L.cont;
+          renderLangList();
+          centerActive($('#langList'));
+        });
         return;
       }
       var co = ev.target.closest('[data-country]');
@@ -1372,10 +1374,13 @@
       /* الإعدادات */
       var pl = ev.target.closest('[data-plang]');
       if (pl) {
-        data.lang = pl.getAttribute('data-plang');
-        save(); applyLocale(); applyChrome();
-        closePicker();
-        renderAll();
+        var nextLang = pl.getAttribute('data-plang');
+        I18N.load(nextLang).then(function () {
+          data.lang = nextLang;
+          save(); applyLocale(); applyChrome();
+          closePicker();
+          renderAll();
+        });
         return;
       }
       var pc = ev.target.closest('[data-pcountry]');
@@ -1532,9 +1537,27 @@
   }
 
   /* ---------------- الإقلاع ---------------- */
+  /* اللغة اللي خاصنا نحملوها قبل أي حاجة: المخزنة، ولا لغة الهاتف، ولا الإنجليزية */
+  function peekLang() {
+    try {
+      var raw = localStorage.getItem(STORE);
+      if (raw) {
+        var d = JSON.parse(raw);
+        if (d && I18N.isSupported(d.lang)) return d.lang;
+      }
+    } catch (err) {}
+    return detectLang();
+  }
+
   function boot() {
     el = {};
     bind();
+    var pre = peekLang();
+    var go = function () { bootReady(); };
+    if (I18N.load) { I18N.load(pre).then(go, go); } else { go(); }
+  }
+
+  function bootReady() {
     var loaded = load();
     if (!loaded) {
       startSetup();

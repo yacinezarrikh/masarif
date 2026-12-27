@@ -94,5 +94,26 @@ var I18N = (function () {
     return false;
   }
 
-  return { LANGS: LANGS, CURR: CURR, TZ: TZ, S: S, dirOf: dirOf, isSupported: isSupported };
+  /* كل لغة فملف بوحدها: كنحملو غير اللغة اللي كيستعمل المستخدم */
+  var pending = {};
+  function load(lang) {
+    lang = String(lang || '').split('-')[0].toLowerCase();
+    if (!isSupported(lang)) lang = 'en';
+    if (S[lang]) return Promise.resolve(lang);
+    if (pending[lang]) return pending[lang];
+    pending[lang] = new Promise(function (resolve) {
+      var s = document.createElement('script');
+      s.src = 'assets/js/i18n/' + lang + '.js';
+      s.onload = function () { resolve(S[lang] ? lang : 'en'); };
+      s.onerror = function () {
+        /* إلا طاح الملف: كنرجعو للعربية، و التطبيق كيبقى خدام */
+        if (lang === 'ar') { resolve('ar'); return; }
+        load('ar').then(resolve);
+      };
+      document.head.appendChild(s);
+    });
+    return pending[lang];
+  }
+
+  return { LANGS: LANGS, CURR: CURR, TZ: TZ, S: S, dirOf: dirOf, isSupported: isSupported, load: load };
 })();
