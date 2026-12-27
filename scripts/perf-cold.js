@@ -17,7 +17,9 @@
  *   FCP 5.35s · DOMContentLoaded 5.16s · load 9.4s · 256KB · 13 طلب
  *   الخطوط 179KB (6 ملفات) · i18n.js 32KB · app.js 16.7KB · app.css 7.3KB · HTML 4.8KB
  */
-const puppeteer = require('puppeteer-core');
+let puppeteer;
+try { puppeteer = require('puppeteer-core'); }
+catch (e) { puppeteer = require(process.env.PUPPETEER_CORE || '/workspace/appwork/node_modules/puppeteer-core'); }
 const os = require('os'), fs = require('fs'), path = require('path');
 
 const URL_ = process.argv[2] || 'https://yacinezarrikh.github.io/masarif/';

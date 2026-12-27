@@ -2,10 +2,13 @@
    القاعدة: هاد العامل ما عمرو يمنع الصفحة من الظهور.
    إلا طاحت الشبكة و الكاش خاوي، كيرجع صفحة بسيطة فيها «عاود جرب»، ماشي خطأ. */
 
-const CACHE = 'masarif-v14';
+const CACHE = 'masarif-v15';
 const PREFIX = 'masarif-';
 const NAV_TIMEOUT = 5000;
 
+/* precache: غير اللي محتاجو الهيكل باش يخدم بلا أنترنت.
+   الخطوط 500/600/700 و أيقونات 512 كيتخزنو وحدهم ملي كيتستعملو (handleAsset)،
+   و الأيقونات الكبيرة كيجيبها النظام ملي كيدير التثبيت — ماشي لازم نحمّلوهم هنا. */
 const ASSETS = [
   './',
   './index.html',
@@ -17,16 +20,8 @@ const ASSETS = [
   './assets/js/app.js',
   './assets/fonts/plex-ar-400-arabic.woff2',
   './assets/fonts/plex-ar-400-latin.woff2',
-  './assets/fonts/plex-ar-500-arabic.woff2',
-  './assets/fonts/plex-ar-500-latin.woff2',
-  './assets/fonts/plex-ar-600-arabic.woff2',
-  './assets/fonts/plex-ar-600-latin.woff2',
-  './assets/fonts/plex-ar-700-arabic.woff2',
-  './assets/fonts/plex-ar-700-latin.woff2',
   './icons/favicon.svg',
   './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/icon-maskable-512.png',
   './icons/apple-touch-icon.png'
 ];
 

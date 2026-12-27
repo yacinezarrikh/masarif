@@ -271,6 +271,29 @@ const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms
     await p.close();
   });
 
+  /* 13. الخدمة بلا أنترنت: الصفحة كتحل من الكاش */
+  if (run('offline')) await test('offline: كتحل بلا أنترنت بعد زيارة وحدة', async function () {
+    state.swVersion = null;
+    const p = await browser.newPage();
+    await p.setViewport({ width: 390, height: 844 });
+    await p.evaluateOnNewDocument(function (d) { localStorage.setItem('masarif.data.v2', JSON.stringify(d)); }, data());
+    await p.goto(base, { waitUntil: 'load' });
+    await p.evaluate(function () { return navigator.serviceWorker.ready; });
+    /* كنسناو التثبيت يكمّل (precache) */
+    await sleep(2500);
+    const cdp = await p.target().createCDPSession();
+    await cdp.send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
+    await p.reload({ waitUntil: 'load' }).catch(function () {});
+    await sleep(1200);
+    const r = await p.evaluate(function () {
+      const hero = document.querySelector('#heroLabel');
+      return { hero: hero ? hero.textContent.trim() : '', offlinePage: document.body.innerText.indexOf('ما كاينش الأنترنت') !== -1 };
+    });
+    await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+    assert(r.hero.length > 1 && !r.offlinePage, 'ما حلاتش بلا أنترنت: ' + JSON.stringify(r));
+    await p.close();
+  });
+
   /* 13. عامل الخدمة ما كيمسحش كاشات تطبيقات أخرى على نفس الدومين */
   if (run('swscope')) await test('sw-scope: ما كيمسحش كاش تطبيق آخر', async function () {
     state.swVersion = 'masarif-v101';
