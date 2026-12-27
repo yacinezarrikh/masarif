@@ -211,7 +211,8 @@
   <div class="details-panel" id="detailsPanel" hidden>
     <label class="field">
       <span class="field-label" id="noteLabel">—</span>
-      <input type="text" id="noteInput" maxlength="60" autocomplete="off" enterkeyhint="done">
+      <input type="text" id="noteInput" maxlength="120" autocomplete="off" enterkeyhint="done" aria-describedby="noteCount">
+      <span class="note-count" id="noteCount" aria-live="polite"></span>
     </label>
     <label class="field">
       <span class="field-label" id="dateLabel">—</span>
@@ -302,7 +303,8 @@
       </label>
       <label class="field">
         <span class="field-label" id="recNoteLabel">—</span>
-        <input type="text" id="recNote" maxlength="60" autocomplete="off">
+        <input type="text" id="recNote" maxlength="120" autocomplete="off" aria-describedby="recNoteCount">
+        <span class="note-count" id="recNoteCount" aria-live="polite"></span>
       </label>
       <div class="field">
         <span class="field-label" id="recCatLabel">—</span>

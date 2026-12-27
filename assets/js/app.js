@@ -192,7 +192,7 @@
     return normalize({
       v: 2, lang: 'ar', country: detectCountry(), currency: I18N.CURR[detectCountry()] || 'MAD', cats: cats,
       expenses: (old.expenses || []).map(function (e) {
-        return { id: e.id || uid(), amount: Number(e.amount) || 0, catId: e.catId, note: e.note || '', date: e.date, ts: e.ts || 0 };
+        return { id: e.id || uid(), amount: Number(e.amount) || 0, catId: e.catId, note: (e.note || '').slice(0, 120), date: e.date, ts: e.ts || 0 };
       }),
       settings: { lastCat: (old.settings && old.settings.lastCat) || cats[0].id }
     });
@@ -332,7 +332,7 @@
       var day = Math.min(Math.max(1, Number(r.day) || 1), lastDay);
       if (now.getDate() < day) return;
       data.expenses.push({
-        id: uid(), amount: Number(r.amount) || 0, catId: r.catId, note: r.note || '',
+        id: uid(), amount: Number(r.amount) || 0, catId: r.catId, note: (r.note || '').slice(0, 120),
         date: mk + '-' + pad2(day), ts: Date.now(), recId: r.id
       });
       r.lastRun = mk;
@@ -415,7 +415,7 @@
     var day = parseInt($('#recDay').value, 10);
     if (!day || day < 1) day = 1;
     if (day > 28) day = 28;
-    var note = $('#recNote').value.trim().slice(0, 60);
+    var note = $('#recNote').value.trim().slice(0, 120);
     if (F.digits === 0) amount = Math.round(amount);
     var wasEdit = !!recSheet.id;
 
@@ -843,7 +843,7 @@
     if (F.digits === 0) amount = Math.round(amount);
     var wasEdit = sheet.mode === 'edit';
     var dateStr = $('#dateInput').value || todayKey();
-    var note = $('#noteInput').value.trim().slice(0, 60);
+    var note = $('#noteInput').value.trim().slice(0, 120);
     var catId = sheet.catId;
 
     var prevExpenses = data.expenses.slice();
@@ -1413,6 +1413,21 @@
       renderDetails();
     });
     $('#noteInput').addEventListener('input', function () { if (sheet) sheet.note = $('#noteInput').value; });
+
+    /* عداد الحروف: المستخدم كيشوف شحال بقى ليه قبل ما يضيع ليه ذيل الملاحظة */
+    function wireNoteCount(input, count, limit) {
+      function paint() {
+        var n = input.value.length;
+        count.textContent = n + '/' + limit;
+        count.classList.toggle('is-near', n >= limit - 20);
+      }
+      input.addEventListener('input', paint);
+      input.addEventListener('focus', paint);
+      input.addEventListener('blur', paint);
+      paint();
+    }
+    wireNoteCount($('#noteInput'), $('#noteCount'), 120);
+    wireNoteCount($('#recNote'), $('#recNoteCount'), 120);
     $('#dateInput').addEventListener('change', function () { if (sheet) sheet.date = $('#dateInput').value; });
 
     /* ورقة الفئة */

@@ -810,6 +810,14 @@ body.is-cats .brand{display:none}
   font-size:16px;
 }
 .field input::placeholder{color:var(--muted);opacity:.7}
+/* عداد الحروف: كيبان غير ملي تكون الخانة مركّزة، ولا ملي قربت توصل للحد */
+.note-count{
+  display:block;margin-top:4px;font-size:11.5px;line-height:1.3;
+  color:var(--muted);text-align:end;font-variant-numeric:tabular-nums;
+  opacity:0;transition:opacity .15s ease;
+}
+.field:focus-within .note-count,.note-count.is-near{opacity:1}
+.note-count.is-near{color:#a3311f}
 .field input:focus{outline:none;border-color:var(--green-line);box-shadow:0 0 0 3px var(--green-dim)}
 input[type="date"]{
   font-family:var(--num);
