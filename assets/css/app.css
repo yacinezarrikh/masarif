@@ -152,9 +152,10 @@ svg{display:block}
   align-items:center;
   gap:2px;
   margin-inline-start:auto;
+  min-width:0;
 }
 .nav-arrow{
-  width:40px;height:40px;
+  width:44px;height:44px;
   display:grid;place-items:center;
   border-radius:50%;
   color:var(--ink-2);
@@ -170,8 +171,10 @@ html[dir="ltr"] .nav-arrow svg{transform:scaleX(-1)}
   align-items:baseline;
   gap:6px;
   padding-inline:4px;
-  min-width:104px;
+  min-width:0;
   justify-content:center;
+  overflow:hidden;
+  white-space:nowrap;
 }
 .month-name{font-size:16px;font-weight:600;color:var(--ink)}
 .month-year{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -179,8 +182,8 @@ html[dir="ltr"] .nav-arrow svg{transform:scaleX(-1)}
 .view-title{font-size:17px;font-weight:600;margin-inline-start:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .icon-btn{
-  width:40px;height:40px;
-  flex:0 0 40px;
+  width:44px;height:44px;
+  flex:0 0 44px;
   display:grid;place-items:center;
   border-radius:50%;
   color:var(--ink-2);
