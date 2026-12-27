@@ -2,7 +2,8 @@
    القاعدة: هاد العامل ما عمرو يمنع الصفحة من الظهور.
    إلا طاحت الشبكة و الكاش خاوي، كيرجع صفحة بسيطة فيها «عاود جرب»، ماشي خطأ. */
 
-const CACHE = 'masarif-v13';
+const CACHE = 'masarif-v14';
+const PREFIX = 'masarif-';
 const NAV_TIMEOUT = 5000;
 
 const ASSETS = [
@@ -57,10 +58,17 @@ self.addEventListener('install', function (event) {
 self.addEventListener('activate', function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); }));
+      /* كنمسحو غير كاشات مصاريف. الأصل مشترك بين 6 تطبيقات: مسح كلشي كيطيّح
+         الكاش ديال التطبيقات الأخرى اللي على نفس الدومين. */
+      return Promise.all(keys.filter(function (k) { return k.indexOf(PREFIX) === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); }));
     }).then(function () { return self.clients.claim(); }).catch(function () {})
   );
 });
+
+/* كنقراو غير من الكاش ديالنا، ماشي من كاشات تطبيقات أخرى على نفس الدومين */
+function ownMatch(req) {
+  return caches.open(CACHE).then(function (c) { return c.match(req); }).catch(function () { return null; });
+}
 
 function putInCache(req, res) {
   try {
@@ -82,15 +90,15 @@ function handleNavigation(req) {
   return Promise.race([network, timeout]).then(function (res) {
     if (res) return res;
     /* الشبكة بطيئة: نعطيوه فرصة أخرى فورا، و فالحين نقراو من الكاش */
-    return caches.match(req).then(function (hit) {
+    return ownMatch(req).then(function (hit) {
       return hit || network;
     });
   }).catch(function () {
-    return caches.match(req).then(function (hit) {
+    return ownMatch(req).then(function (hit) {
       if (hit) return hit;
-      return caches.match('./index.html').then(function (index) {
+      return ownMatch('./index.html').then(function (index) {
         if (index) return index;
-        return caches.match('./').then(function (root) {
+        return ownMatch('./').then(function (root) {
           if (root) return root;
           return new Response(OFFLINE_HTML, {
             status: 200,
@@ -116,15 +124,15 @@ function isCode(url) {
 function handleCode(req) {
   return fetch(req).then(function (res) { return putInCache(req, res); })
     .catch(function () {
-      return caches.match(req).then(function (hit) {
-        return hit || caches.match('./index.html');
+      return ownMatch(req).then(function (hit) {
+        return hit || ownMatch('./index.html');
       });
     });
 }
 
 /* التصاور و الخطوط: الكاش أولاً، و كنجددو فـ الخلفية */
 function handleAsset(req) {
-  return caches.match(req).then(function (hit) {
+  return ownMatch(req).then(function (hit) {
     var network = fetch(req).then(function (res) { return putInCache(req, res); }).catch(function () { return null; });
     if (hit) return hit;
     return network.then(function (res) {

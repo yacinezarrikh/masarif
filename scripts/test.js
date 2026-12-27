@@ -22,6 +22,8 @@ const CHROME = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
   '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 
+const state = { swVersion: null };   /* الاختبار كيبدلها باش يطلق تحديث للـ worker */
+
 function serve() {
   return new Promise(function (resolve) {
     const s = http.createServer(function (req, res) {
@@ -30,7 +32,10 @@ function serve() {
       const f = path.join(ROOT, p);
       fs.readFile(f, function (err, buf) {
         if (err) { res.writeHead(404); res.end('not found'); return; }
-        res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' });
+        if (p === '/sw.js' && state.swVersion) {
+          buf = Buffer.from(buf.toString('utf8').replace(/masarif-v\d+/, state.swVersion), 'utf8');
+        }
+        res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' });
         res.end(buf);
       });
     });
@@ -263,6 +268,40 @@ const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms
       return Math.round(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)) * 100) / 100;
     });
     assert(ratio >= 4.5, 'التباين ' + ratio);
+    await p.close();
+  });
+
+  /* 13. عامل الخدمة ما كيمسحش كاشات تطبيقات أخرى على نفس الدومين */
+  if (run('swscope')) await test('sw-scope: ما كيمسحش كاش تطبيق آخر', async function () {
+    state.swVersion = 'masarif-v101';
+    const p = await browser.newPage();
+    await p.setViewport({ width: 390, height: 844 });
+    await p.goto(base, { waitUntil: 'load' });
+    await p.evaluate(function () { return navigator.serviceWorker.ready; });
+    /* كنصاوبو كاش أجنبي و كاش قديم ديال مصاريف */
+    await p.evaluate(async function () {
+      const mk = function (name) { return caches.open(name).then(function (c) { return c.put('/probe-' + name, new Response('x')); }); };
+      await mk('foreign-app-v1');
+      await mk('masarif-v999');
+    });
+    const before = await p.evaluate(function () { return caches.keys(); });
+    assert(before.indexOf('foreign-app-v1') !== -1, 'ما تصاوبش الكاش الأجنبي');
+
+    /* تحديث: نسخة جديدة من الـ worker */
+    state.swVersion = 'masarif-v102';
+    await p.evaluate(async function () { const r = await navigator.serviceWorker.getRegistration(); if (r) await r.update(); });
+    /* التطبيق كيعاود يحمل الصفحة ملي كياخد الـ worker الجديد التحكم — كنسناو هادك التحميل */
+    try { await p.waitForNavigation({ timeout: 8000 }); } catch (e) {}
+    let keys = [];
+    for (let i = 0; i < 30; i++) {
+      await sleep(300);
+      try { keys = await p.evaluate(function () { return caches.keys(); }); } catch (e) { continue; }
+      if (keys.indexOf('masarif-v102') !== -1 && keys.indexOf('masarif-v999') === -1) break;
+    }
+    assert(keys.indexOf('foreign-app-v1') !== -1, 'الكاش الأجنبي تمسح: ' + JSON.stringify(keys));
+    assert(keys.indexOf('masarif-v999') === -1, 'الكاش القديم ديال مصاريف ما تمسحش: ' + JSON.stringify(keys));
+    assert(keys.indexOf('masarif-v102') !== -1, 'الكاش الجديد ما تصاوبش: ' + JSON.stringify(keys));
+    state.swVersion = null;
     await p.close();
   });
 
