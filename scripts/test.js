@@ -271,6 +271,18 @@ const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms
     await p.close();
   });
 
+  /* 12b. الملف المصغّر مطابق للمصدر (بلا drift) */
+  if (run('build')) await test('build: app.min.js مطابق لـ app.js', async function () {
+    const crypto = require('crypto');
+    const src = fs.readFileSync(path.join(ROOT, 'assets/js/app.js'));
+    const min = fs.readFileSync(path.join(ROOT, 'assets/js/app.min.js'), 'utf8');
+    const h = crypto.createHash('sha256').update(src).digest('hex').slice(0, 16);
+    assert(min.indexOf('sha256:' + h) !== -1, 'app.min.js قديم — شغّل node scripts/build.js (متوقع sha256:' + h + ')');
+    const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+    assert(html.indexOf('assets/js/app.min.js') !== -1, 'index.html مازال كيستعمل app.js');
+    assert(html.indexOf('assets/js/app.js"') === -1, 'index.html كيستعمل الملف غير المصغّر');
+  });
+
   /* 13. الخدمة بلا أنترنت: الصفحة كتحل من الكاش */
   if (run('offline')) await test('offline: كتحل بلا أنترنت بعد زيارة وحدة', async function () {
     state.swVersion = null;
