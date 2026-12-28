@@ -41,7 +41,13 @@ const SCREENS = [
   { name: 'home', steps: [] },
   { name: 'cats', steps: ['#tabCats'] },
   { name: 'settings', steps: ['#btnSettings'] },
-  { name: 'add-sheet', steps: ['#fabAdd'] }
+  { name: 'add-sheet', steps: ['#fabAdd'] },
+  { name: 'add-details', steps: ['#fabAdd', '#detailsToggle'] },
+  { name: 'recurring', steps: ['#btnSettings', '#rowRecurring'] },
+  { name: 'cat-edit', steps: ['#tabCats', '.cat-edit-pen'] },
+  { name: 'lang-picker', steps: ['#btnSettings', '#rowLang'] },
+  { name: 'country-picker', steps: ['#btnSettings', '#rowCountry'] },
+  /* ملاحظة: الميزانية كتعدل داخل ورقة تعديل الفئة (#catBudget) — مغطاة فـ cat-edit */
 ];
 
 /* بصمة الحالة: غير الحوايج اللي كتعني للمستخدم — ورقة محلولة، تاب مبدل،
@@ -57,13 +63,18 @@ function sig() {
   return [openSheets, view, month.trim(), toast, data.length, document.querySelectorAll('.entry').length, picker, document.querySelector('#app').hidden ? 'setup' : 'app'].join('|');
 }
 
+const argv = process.argv.slice(2);
+const onlyScreen = (argv.filter(function (a) { return a.indexOf('--screen=') === 0; })[0] || '').split('=')[1] || '';
+const hardLimit = Number((argv.filter(function (a) { return a.indexOf('--limit=') === 0; })[0] || '').split('=')[1] || 0);
+
 (async function () {
   const server = await serve();
   const base = 'http://127.0.0.1:' + server.address().port + '/';
   const report = [];
   let total = 0, dead = 0;
 
-  for (const screen of SCREENS) {
+  const screens = SCREENS.filter(function (s) { return !onlyScreen || s.name === onlyScreen; });
+  for (const screen of screens) {
     const browser = await puppeteer.launch({ executablePath: CHROME, headless: 'new', args: ['--no-sandbox'] });
     const p = await browser.newPage();
     await p.setViewport({ width: 390, height: 844 });
@@ -84,8 +95,13 @@ function sig() {
             label: (e.getAttribute('aria-label') || e.textContent || e.value || '').trim().replace(/\s+/g, ' ').slice(0, 34) };
         }).filter(Boolean);
     });
-    const LIMIT = 10;
-    for (const c of controls.slice(0, LIMIT)) {
+    /* تغطية كاملة. فـ اللوائح الطويلة (19 لغة، ~200 بلد) كناخدو اللولين و التاليين:
+       العيوب كتكون فالأطراف، و 200 كليك على نفس الكود ما كيزيدو حتى دليل. */
+    const picked = controls.length > 30
+      ? controls.slice(0, 10).concat(controls.slice(-10))
+      : controls;
+    const list = hardLimit ? picked.slice(0, hardLimit) : picked;
+    for (const c of list) {
       total++;
       let before = '', after = '', opened = false;
       try {
@@ -115,7 +131,7 @@ function sig() {
         }
       } catch (err) {}
     }
-    console.log('SCREEN ' + screen.name + ' controls=' + controls.length + ' dead=' + report.filter(function (r) { return r.screen === screen.name; }).length);
+    console.log('SCREEN ' + screen.name + ' controls=' + controls.length + ' checked=' + list.length + ' dead=' + report.filter(function (r) { return r.screen === screen.name; }).length);
     try { await browser.close(); } catch (e) {}
   }
 
