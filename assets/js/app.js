@@ -8,6 +8,10 @@
   var STORE = 'masarif.data.v2';
   /* الحد الأقصى لأي مبلغ: 10 ملايين. فوقو كنرفضو، ما كنسكتوش. */
   var MAX_AMOUNT = 10000000;
+  /* شحال من سطر كنرسم فـ الشهر: بلا حد، ملف كبير كيجمّد الشاشة */
+  var ROWS_STEP = 100;
+  var rowsShown = ROWS_STEP;
+  var rowsMonth = null;
   var LEGACY = 'masarif.data.v1';
 
   var CAT_KEY = { food: 'cFood', transport: 'cTransport', home: 'cHome', health: 'cHealth', edu: 'cEdu', other: 'cOther' };
@@ -650,8 +654,18 @@
       if (stale) nudge.textContent = t('backupNudge');
     })();
 
+    var mkNow = monthKeyOfDate(cursor);
+    if (mkNow !== rowsMonth) { rowsMonth = mkNow; rowsShown = ROWS_STEP; }
+    var budgetRows = rowsShown;
+    var drawn = 0;
+
     $('#entriesList').innerHTML = groups.map(function (g) {
-      var rowsHtml = g.items.map(function (e) {
+      var drewBefore = drawn;
+      var rowsHtml = g.items.filter(function () {
+        if (drawn >= budgetRows) return false;
+        drawn++;
+        return true;
+      }).map(function (e) {
         var c = catOf(e);
         var a11yName = [catName(c), e.note || '', fmt(Number(e.amount)) + ' ' + F.curLabel, dayLabel(e.date)]
           .filter(function (part) { return part; }).join(' · ');
@@ -665,10 +679,18 @@
           '<span class="entry-edit" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4l10-10-4-4L4 16v4Z"/><path d="M13.5 6.5l4 4"/></svg></span>' +
         '</button>';
       }).join('');
+      if (drawn === drewBefore) return '';
       return '<div class="day-head"><span><b>' + esc(dayLabel(g.date)) + '</b></span>' +
         '<span class="day-sum">' + fmt(g.total) + '</span></div>' +
         '<div class="day-group">' + rowsHtml + '</div>';
-    }).join('');
+    }).filter(function (h) { return h; }).join('');
+
+    var more = $('#showMore');
+    if (more) {
+      var rest = list.length - drawn;
+      more.hidden = rest <= 0;
+      if (rest > 0) more.textContent = t('showMore', { n: F.plain.format(rest) });
+    }
   }
 
   function dayLabel(dateStr) {
@@ -1503,6 +1525,8 @@
     });
     $('#recSave').addEventListener('click', saveRec);
     $('#recDelete').addEventListener('click', askDeleteRec);
+    var moreBtn = $('#showMore');
+    if (moreBtn) moreBtn.addEventListener('click', function () { rowsShown += ROWS_STEP; renderMonth(); });
     var nudgeBtn = $('#backupNudge');
     if (nudgeBtn) nudgeBtn.addEventListener('click', function () { haptic(6); openSettings(); });
     $('#rowBackup').addEventListener('click', function () { haptic(6); exportBackup(); });
