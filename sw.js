@@ -2,7 +2,7 @@
    القاعدة: هاد العامل ما عمرو يمنع الصفحة من الظهور.
    إلا طاحت الشبكة و الكاش خاوي، كيرجع صفحة بسيطة فيها «عاود جرب»، ماشي خطأ. */
 
-const CACHE = 'masarif-v18';
+const CACHE = 'masarif-v19';
 const PREFIX = 'masarif-';
 const NAV_TIMEOUT = 5000;
 
@@ -158,3 +158,5 @@ self.addEventListener('fetch', function (event) {
     /* ما كنديرو حتى شي حاجة: المتصفح يكمل بوحدو */
   }
 });
+
+/* نسخة الكاش: v19 */
