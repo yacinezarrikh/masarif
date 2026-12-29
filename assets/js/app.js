@@ -669,9 +669,22 @@
       : '<span>' + esc(t('noB')) + '</span><b class="none">' + esc(t('setHere')) + '</b>';
 
     $('#catsList').innerHTML = data.cats.map(function (c) {
-      var n = data.expenses.filter(function (e) { return e.catId === c.id; }).length;
-      var hasBudget = Number(c.budget) > 0;
-      var sub = hasBudget ? t('budget') + ' ' + fmt(Number(c.budget)) : t('noB');
+      /* الشهر اللي كتشوفو، ماشي كل العمر: العدد و المصروف كيتحسبو على شهر واحد */
+      var mk = monthKeyOfDate(cursor);
+      var mine = data.expenses.filter(function (e) { return e.catId === c.id && monthKeyOf(e.date) === mk; });
+      var n = mine.length;
+      var spent = mine.reduce(function (s2, e) { return s2 + (Number(e.amount) || 0); }, 0);
+      var budget = Number(c.budget) || 0;
+      var hasBudget = budget > 0;
+      var sub;
+      if (hasBudget) {
+        /* الميزانية + شحال بقى (ولا شحال تجاوز) — باش ما تخرجش من هنا و نتا ما عارفش */
+        var diff = budget - spent;
+        sub = t('budget') + ' ' + fmt(budget) + ' · ' +
+          (diff >= 0 ? t('left') + ' ' + fmt(diff) : t('over') + ' ' + fmt(-diff));
+      } else {
+        sub = t('noB');
+      }
       if (n) sub += ' · ' + F.plain.format(n);
       return '<li><button class="cat-edit" type="button" data-cat="' + esc(c.id) + '">' +
         '<span class="cat-ico c-' + esc(c.color) + '">' + svgIcon(c.icon) + '</span>' +
