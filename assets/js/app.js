@@ -395,7 +395,8 @@
       return '<li><button class="rec-item c-' + esc(c.color) + (recSheet && recSheet.id === r.id ? ' is-active' : '') + '" type="button" data-rec="' + esc(r.id) + '">' +
         '<span class="rec-ico">' + svgIcon(c.icon) + '</span>' +
         '<span class="rec-main"><span class="rec-name">' + esc(r.note || catName(c)) + '</span>' +
-        '<span class="rec-meta">' + esc(catName(c)) + ' · ' + esc(t('recDayN', { d: F.plain.format(Number(r.day) || 1) })) + '</span></span>' +
+        '<span class="rec-meta">' + esc(catName(c)) + ' · ' + esc(t('recDayN', { d: F.plain.format(Number(r.day) || 1) })) +
+          ' · ' + esc(t('nextOn')) + ' ' + esc(F.day.format(nextOccurrence(r.day))) + '</span></span>' +
         '<span class="rec-amt">' + esc(fmt(Number(r.amount))) + '</span>' +
         '</button></li>';
     }).join('');
@@ -658,6 +659,16 @@
     var y = new Date(); y.setDate(y.getDate() - 1);
     if (dateStr === dateKey(y)) return t('yesterday');
     return F.day.format(parseDateKey(dateStr));
+  }
+
+  /* التاريخ الجاي ديال مصروف ثابت: نفس النهار فالشهر الجاي إلا فات، ولا آخر نهار إلا الشهر قصير */
+  function nextOccurrence(day) {
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var d = Number(day) || 1;
+    function make(y, m) { var last = new Date(y, m + 1, 0).getDate(); return new Date(y, m, Math.min(d, last)); }
+    var cand = make(today.getFullYear(), today.getMonth());
+    if (cand <= today) cand = make(today.getFullYear(), today.getMonth() + 1);
+    return cand;
   }
 
   /* ---------------- رسم الفئات ---------------- */
