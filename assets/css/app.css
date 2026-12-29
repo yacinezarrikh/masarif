@@ -1122,6 +1122,13 @@ html[dir="rtl"] .pick-name{text-align:right}
 .set-row-main{flex:1 1 auto;min-width:0}
 .set-row-label{display:block;font-size:12.5px;color:var(--muted)}
 .set-row-value{display:block;font-size:15.5px;font-weight:400;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* تنبيه هادي ديال النسخة الاحتياطية: سطر صغير، ماشي نافذة */
+.backup-nudge{
+  display:block;width:100%;margin:14px 0 4px;padding:10px 12px;
+  border:1px dashed var(--line-2);border-radius:12px;background:transparent;
+  font:inherit;font-size:12.5px;color:var(--muted);text-align:center;cursor:pointer;
+}
+.backup-nudge:active{background:var(--green-dim)}
 .set-row-value.is-wrap{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.45}
 .set-chev{width:18px;height:18px;color:var(--muted);flex:0 0 18px}
 html[dir="rtl"] .set-chev{transform:scaleX(-1)}

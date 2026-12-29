@@ -6,6 +6,8 @@
   'use strict';
 
   var STORE = 'masarif.data.v2';
+  /* الحد الأقصى لأي مبلغ: 10 ملايين. فوقو كنرفضو، ما كنسكتوش. */
+  var MAX_AMOUNT = 10000000;
   var LEGACY = 'masarif.data.v1';
 
   var CAT_KEY = { food: 'cFood', transport: 'cTransport', home: 'cHome', health: 'cHealth', edu: 'cEdu', other: 'cOther' };
@@ -287,6 +289,10 @@
         var raw = parsed && parsed.data ? parsed.data : parsed;
         var d = normalize(raw);
         if (!d) throw new Error('bad');
+        var over = d.expenses.some(function (e) { return Number(e.amount) > MAX_AMOUNT; }) ||
+          d.cats.some(function (c) { return Number(c.budget) > MAX_AMOUNT; }) ||
+          (d.recurring || []).some(function (r) { return Number(r.amount) > MAX_AMOUNT; });
+        if (over) { pendingImport = null; paintSettings(); showToast(t('importTooBig')); return; }
         pendingImport = d;
         paintSettings();
         showToast(t('restoreReady', { n: F.int.format(d.expenses.length) }));
@@ -416,6 +422,8 @@
     var day = parseInt($('#recDay').value, 10);
     if (!day || day < 1) day = 1;
     if (day > 28) day = 28;
+    var amountCheck = amountValue();
+    if (amountCheck > MAX_AMOUNT) { showToast(t('tooBig')); return; }
     var note = $('#recNote').value.trim().slice(0, 120);
     if (F.digits === 0) amount = Math.round(amount);
     var wasEdit = !!recSheet.id;
@@ -631,6 +639,16 @@
       map[e.date].items.push(e);
       map[e.date].total += Number(e.amount) || 0;
     });
+
+    /* تنبيه هادي مرة فـ الأسبوع: بلا نافذة، بلا ما يحبس الخدمة */
+    (function () {
+      var nudge = $('#backupNudge');
+      if (!nudge) return;
+      var last = data.settings && data.settings.lastBackup;
+      var stale = hasAmounts(data) && (!last || (Date.now() - new Date(last).getTime()) > 7 * 86400000);
+      nudge.hidden = !stale;
+      if (stale) nudge.textContent = t('backupNudge');
+    })();
 
     $('#entriesList').innerHTML = groups.map(function (g) {
       var rowsHtml = g.items.map(function (e) {
@@ -864,6 +882,7 @@
   function saveExpense() {
     var amount = amountValue();
     if (amount <= 0) { showToast(t('needAmount')); $('#keypad').classList.add('is-nudge'); setTimeout(function () { $('#keypad').classList.remove('is-nudge'); }, 500); return; }
+    if (amount > MAX_AMOUNT) { showToast(t('tooBig')); return; }
     if (F.digits === 0) amount = Math.round(amount);
     var wasEdit = sheet.mode === 'edit';
     var dateStr = $('#dateInput').value || todayKey();
@@ -975,6 +994,7 @@
     if (!name) { $('#catName').focus(); showToast(t('nameReq')); return; }
     var digits = $('#catBudget').value.replace(/[^0-9]/g, '');
     var budget = digits ? Number(digits) : 0;
+    if (budget > MAX_AMOUNT) { $('#catBudget').focus(); showToast(t('tooBig')); return; }
     var wasEdit = catSheet.mode === 'edit';
 
     if (wasEdit) {
@@ -1483,6 +1503,8 @@
     });
     $('#recSave').addEventListener('click', saveRec);
     $('#recDelete').addEventListener('click', askDeleteRec);
+    var nudgeBtn = $('#backupNudge');
+    if (nudgeBtn) nudgeBtn.addEventListener('click', function () { haptic(6); openSettings(); });
     $('#rowBackup').addEventListener('click', function () { haptic(6); exportBackup(); });
     $('#rowCsv').addEventListener('click', function () { haptic(6); exportCsv(); });
     $('#rowRestore').addEventListener('click', function () {
