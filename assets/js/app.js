@@ -600,11 +600,12 @@
     var byCat = {};
     list.forEach(function (e) {
       var c = catOf(e);
-      byCat[c.id] = (byCat[c.id] || 0) + (Number(e.amount) || 0);
+      var k = c.id || '__uncat';
+      if (!byCat[k]) byCat[k] = { cat: c, amount: 0 };
+      byCat[k].amount += Number(e.amount) || 0;
     });
-    var rows = Object.keys(byCat).map(function (id) {
-      return { cat: catById(id) || catById('other') || data.cats[0], amount: byCat[id] };
-    }).sort(function (a, b) { return b.amount - a.amount; });
+    var rows = Object.keys(byCat).map(function (k) { return byCat[k]; })
+      .sort(function (a, b) { return b.amount - a.amount; });
 
     var card = $('#breakdownCard');
     if (rows.length) {
@@ -700,6 +701,8 @@
       more.hidden = rest <= 0;
       if (rest > 0) more.textContent = t('showMore', { n: F.plain.format(rest) });
     }
+    var fabEl = document.querySelector('.fab');
+    if (fabEl && fabEl._privacyCheck) fabEl._privacyCheck();
   }
 
   function dayLabel(dateStr) {
@@ -1023,6 +1026,10 @@
   function saveCat() {
     var name = $('#catName').value.trim();
     if (!name) { $('#catName').focus(); showToast(t('nameReq')); return; }
+    var dup = data.cats.some(function (c) {
+      return c.id !== catSheet.id && catName(c).trim().toLowerCase() === name.toLowerCase();
+    });
+    if (dup) { $('#catName').focus(); showToast(t('dupCat')); return; }
     var digits = $('#catBudget').value.replace(/[^0-9]/g, '');
     var budget = digits ? Number(digits) : 0;
     if (budget > MAX_AMOUNT) { $('#catBudget').focus(); showToast(t('tooBig')); return; }
@@ -1534,6 +1541,22 @@
     });
     $('#recSave').addEventListener('click', saveRec);
     $('#recDelete').addEventListener('click', askDeleteRec);
+    /* الخط ديال الخصوصية ما كيتغطاش بـ +: كنخبيو الزر فاش كيبان */
+    (function () {
+      var fab = document.querySelector('.fab');
+      var line = $('#privacy1');
+      if (!fab || !line || fab._privacyBound) return;
+      fab._privacyBound = true;
+      var check = function () {
+        /* الزر كيبقى فبلاصتو فـ اللول؛ كيتخبى غير فاش المستخدم هبط باش يقرا الخط */
+        var hidden = window.scrollY > 24 && line.getBoundingClientRect().top < window.innerHeight;
+        fab.classList.toggle('is-under', hidden);
+      };
+      window.addEventListener('scroll', check, { passive: true });
+      window.addEventListener('resize', check);
+      fab._privacyCheck = check;
+    })();
+
     var moreBtn = $('#showMore');
     if (moreBtn) moreBtn.addEventListener('click', function () { rowsShown += ROWS_STEP; renderMonth(); });
     var nudgeBtn = $('#backupNudge');

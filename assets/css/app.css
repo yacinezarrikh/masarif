@@ -194,7 +194,7 @@ html[dir="ltr"] .nav-arrow svg{transform:scaleX(-1)}
 body.is-cats .brand{display:none}
 
 .views{flex:1 0 auto}
-.view{padding:2px var(--pad) 8px}
+.view{padding:2px var(--pad) calc(96px + env(safe-area-inset-bottom))}
 
 /* ---------- بطاقة الشهر ---------- */
 .hero{
@@ -592,6 +592,8 @@ body.is-cats .brand{display:none}
   transform:translateY(-14px);
   transition:transform .12s var(--ease), background .15s var(--ease);
 }
+.fab.is-under{opacity:0;transform:translateY(18px);pointer-events:none}
+.fab{transition:opacity .18s ease, transform .18s ease}
 .fab svg{width:26px;height:26px}
 .fab:active{transform:translateY(-14px) scale(.94);background:var(--green-2)}
 
