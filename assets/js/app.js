@@ -82,8 +82,8 @@
   }
 
   function catName(c) {
-    if (!c) return '';
-    return c.key && CAT_KEY[c.key] ? t(CAT_KEY[c.key]) : (c.name || '');
+    if (!c) return t('uncategorized');
+    return c.key && CAT_KEY[c.key] ? t(CAT_KEY[c.key]) : (c.name || t('uncategorized'));
   }
 
   /* ---------------- التنسيق حسب اللغة و البلد ---------------- */
@@ -177,7 +177,12 @@
     if (!d || !Array.isArray(d.cats) || !Array.isArray(d.expenses)) return null;
     if (!d.cats.length) d.cats = DEFAULT_CATS.map(function (x) { return Object.assign({}, x); });
     if (!I18N.S[d.lang]) d.lang = 'en';
-    if (!I18N.CURR[d.country]) d.country = 'US';
+    /* بلا بلد فـ الملف: خمّن من توقيت الجهاز ماشي من أمريكا */
+    if (!I18N.CURR[d.country]) {
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      d.country = (I18N.TZ && I18N.TZ[tz]) || 'US';
+    }
     if (!d.currency || !/^[A-Z]{3}$/.test(String(d.currency))) d.currency = I18N.CURR[d.country] || 'USD';
     d.v = 2;
     if (!Array.isArray(d.recurring)) d.recurring = [];
@@ -516,7 +521,11 @@
 
   /* ---------------- الحساب ---------------- */
   function catById(id) { return data.cats.filter(function (c) { return c.id === id; })[0] || null; }
-  function catOf(e) { return catById(e.catId) || catById('other') || data.cats[0]; }
+  function catOf(e) {
+    /* فئة تحيدت ولا الملف جا بفئة ما كايناش: «غير مصنّف»، ماشي اسم فئة أخرى */
+    var c = catById(e.catId) || (!e.catId ? (catById('other') || (data.cats && data.cats[0])) : null);
+    return c || { id: '', name: t('uncategorized'), icon: 'dots', color: COLORS[0] };
+  }
 
   /* حماية: التطبيق ما كيخدمش بلا فئات. إلا بقا بلا فئة، كنرجعو الفئات الافتراضية. */
   function ensureCats() {
