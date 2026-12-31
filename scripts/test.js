@@ -243,6 +243,13 @@ const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms
   /* 11. أهداف اللمس 44px */
   if (run('tap')) await test('tap: أهداف اللمس ≥ 44px', async function () {
     const p = await open(data());
+    /* الأزرار اللي كتبان غير فـ شروط (تذكير النسخة، شوف كثر): كنوريها باش تتقاس */
+    await p.evaluate(function () {
+      var n = document.querySelector('#backupNudge');
+      if (n) { n.hidden = false; n.textContent = 'x'; }
+      var s = document.querySelector('#showMore');
+      if (s) { s.hidden = false; s.textContent = 'x'; }
+    });
     const small = await p.evaluate(function () {
       const out = [];
       [].slice.call(document.querySelectorAll('button, a[href]')).forEach(function (e) {

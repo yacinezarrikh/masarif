@@ -1132,7 +1132,7 @@ html[dir="rtl"] .pick-name{text-align:right}
 }
 .show-more:active{background:var(--green-dim)}
 .backup-nudge{
-  display:block;width:100%;margin:14px 0 4px;padding:10px 12px;
+  display:block;width:100%;margin:14px 0 4px;padding:14px 12px;min-height:44px;
   border:1px dashed var(--line-2);border-radius:12px;background:transparent;
   font:inherit;font-size:12.5px;color:var(--muted);text-align:center;cursor:pointer;
 }
