@@ -249,6 +249,10 @@ const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms
       if (n) { n.hidden = false; n.textContent = 'x'; }
       var s = document.querySelector('#showMore');
       if (s) { s.hidden = false; s.textContent = 'x'; }
+      var ta = document.querySelector('#toastAction');
+      if (ta) { ta.hidden = false; ta.textContent = 'x'; }
+      var tst = document.querySelector('#toast');
+      if (tst) { tst.classList.add('is-open'); }
     });
     const small = await p.evaluate(function () {
       const out = [];
