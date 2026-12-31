@@ -916,7 +916,9 @@ input[type="date"]{
   color:#7ee0bf;
   font-weight:600;
   font-size:14px;
-  padding:6px 4px;
+  padding:6px 10px;
+  min-height:44px;
+  min-width:44px;
   white-space:nowrap;
 }
 @media (prefers-color-scheme: dark){
