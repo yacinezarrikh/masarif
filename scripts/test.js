@@ -263,6 +263,28 @@ const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms
       });
       return out;
     });
+    /* نفس القياس على شيت الإضافة و شيت الفئة */
+    const scanMore = function () {
+      return p.evaluate(function () {
+        const out = [];
+        [].slice.call(document.querySelectorAll('button, a[href]')).forEach(function (e) {
+          if (!e.offsetParent) return;
+          const r = e.getBoundingClientRect();
+          if (r.width && r.height && (r.width < 44 || r.height < 44)) out.push((e.id || e.className.toString().slice(0, 18)) + ' ' + Math.round(r.width) + '×' + Math.round(r.height));
+        });
+        return out;
+      });
+    };
+    await p.evaluate(function () { var f = document.querySelector('#fabAdd'); if (f) f.click(); });
+    await new Promise(function (r) { setTimeout(r, 600); });
+    small.push.apply(small, await scanMore());
+    await p.evaluate(function () { var c = document.querySelector('#sheetCancel'); if (c) c.click(); });
+    await new Promise(function (r) { setTimeout(r, 400); });
+    await p.evaluate(function () { var t = document.querySelector('#tabCats'); if (t) t.click(); });
+    await new Promise(function (r) { setTimeout(r, 600); });
+    await p.evaluate(function () { var a = document.querySelector('#addCat'); if (a) a.click(); });
+    await new Promise(function (r) { setTimeout(r, 600); });
+    small.push.apply(small, await scanMore());
     assert(small.length === 0, 'صغار: ' + small.join(', '));
     await p.close();
   });

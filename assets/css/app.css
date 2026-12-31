@@ -709,7 +709,7 @@ body.is-cats .brand{display:none}
   display:inline-flex;
   align-items:center;
   gap:6px;
-  height:40px;
+  height:44px;
   padding:0 14px;
   border-radius:999px;
   border:1px solid var(--line);
@@ -841,7 +841,7 @@ input[type="date"]{
   justify-content:center;
   gap:7px;
   width:100%;
-  min-height:40px;
+  min-height:44px;
   font-size:13.5px;
   color:var(--muted);
   margin-bottom:4px;
@@ -879,7 +879,7 @@ input[type="date"]{
 .icon-pick.is-active{border-color:var(--green);color:var(--green);background:var(--green-dim)}
 .color-grid{display:flex;gap:10px;flex-wrap:wrap}
 .color-pick{
-  width:32px;height:32px;
+  width:44px;height:44px;
   border-radius:50%;
   background:var(--c);
   border:2px solid transparent;
