@@ -1316,7 +1316,14 @@
     var pv = $('#setPrivacy'); if (pv) pv.textContent = t('privacyLink');
     $('#setDataNote').textContent = t('dataNote');
     $('#setInstall').textContent = t('installHint');
-    $('#setVersion').textContent = t('name') + ' · v2';
+    /* رقم البناء الحقيقي، ماشي رقم شكل المعطيات: من اسم الكاش ديال العامل */
+    $('#setVersion').textContent = t('name');
+    if (window.caches && caches.keys) {
+      caches.keys().then(function (keys) {
+        var k = (keys || []).filter(function (x) { return x.indexOf('masarif-') === 0; })[0];
+        if (k) $('#setVersion').textContent = t('name') + ' · ' + k.replace('masarif-', '');
+      }).catch(function () {});
+    }
   }
 
   function openPicker(kind) {
