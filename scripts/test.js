@@ -232,7 +232,9 @@ const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms
 
   /* 10. صف المصروف عندو اسم مفهوم */
   if (run('label')) await test('a11y: اسم صف المصروف مفهوم', async function () {
-    const p = await open(data({ expenses: [{ id: 'e1', amount: 37, catId: 'food', note: 'قهوة', date: '2026-12-26', ts: Date.now() }] }));
+    /* التاريخ ديال اليوم: تاريخ ثابت كيخلي الاختبار يطيح أول كل شهر */
+    const todayKey = (function () { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); })();
+    const p = await open(data({ expenses: [{ id: 'e1', amount: 37, catId: 'food', note: 'قهوة', date: todayKey, ts: Date.now() }] }));
     const l = await p.evaluate(function () { return document.querySelector('.entry').getAttribute('aria-label') || ''; });
     assert(l.indexOf('قهوة') !== -1, 'الملاحظة ماشي فـ الاسم: ' + l);
     assert(/37/.test(l), 'المبلغ ماشي فـ الاسم: ' + l);

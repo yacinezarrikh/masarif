@@ -31,9 +31,12 @@ function serve() {
   });
 }
 
+/* تاريخ اليوم: تاريخ ثابت كيخلي القياس يطيح أول كل شهر */
+function todayKey() { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+
 const DATA = { v: 2, lang: 'ar', country: 'MA', currency: 'MAD',
   cats: [{ id: 'food', key: 'food', icon: 'food', color: 'clay', budget: 2500 }, { id: 'home', key: 'home', icon: 'home', color: 'green', budget: 1000 }],
-  expenses: [{ id: 'e1', amount: 37, catId: 'food', note: 'قهوة', date: '2026-12-28', ts: Date.now() }],
+  expenses: [{ id: 'e1', amount: 37, catId: 'food', note: 'قهوة', date: todayKey(), ts: Date.now() }],
   recurring: [{ id: 'r1', amount: 3000, day: 5, note: 'كرا الدار', catId: 'home', lastRun: null }],
   settings: { lastCat: 'food' } };
 
