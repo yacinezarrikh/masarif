@@ -176,7 +176,10 @@
   function normalize(d) {
     if (!d || !Array.isArray(d.cats) || !Array.isArray(d.expenses)) return null;
     if (!d.cats.length) d.cats = DEFAULT_CATS.map(function (x) { return Object.assign({}, x); });
-    if (!I18N.S[d.lang]) d.lang = 'en';
+    /* اللغات كتتحمل وحدة بوحدة: ما نتحققوش من I18N.S (غير اللغة الحالية محملة)،
+       نتحققو من لائحة اللغات المدعومة، و إلا نسخة فرنسية كترجع إنجليزية */
+    var langOk = (I18N.LANGS || []).some(function (l) { return l.c === d.lang; });
+    if (!langOk) d.lang = 'en';
     /* بلا بلد فـ الملف: خمّن من توقيت الجهاز ماشي من أمريكا */
     if (!I18N.CURR[d.country]) {
       var tz = '';
