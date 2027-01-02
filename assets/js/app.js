@@ -326,14 +326,19 @@
     d.settings.lastBackup = (data.settings && data.settings.lastBackup) || null;
     data = d;
     save();
-    applyLocale();
-    applyChrome();
-    closeAllSheets();
-    cursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-    setView('month');
-    renderAll();
-    haptic(14);
-    showToast(t('restoreDone', { n: F.int.format(data.expenses.length) }));
+    /* اللغة ديال النسخة يمكن ما تكونش محملة: كنحملوها قبل الرسم،
+       و إلا الشاشة كتبان بالمفاتيح الخام (entries, month…) */
+    var paint = function () {
+      applyLocale();
+      applyChrome();
+      closeAllSheets();
+      cursor = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+      setView('month');
+      renderAll();
+      haptic(14);
+      showToast(t('restoreDone', { n: F.int.format(data.expenses.length) }));
+    };
+    if (I18N.load) { I18N.load(d.lang).then(paint, paint); } else { paint(); }
   }
 
   /* ---------------- المصاريف الثابتة ---------------- */
